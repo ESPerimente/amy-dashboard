@@ -206,6 +206,10 @@ Mit <a href="https://github.com/NemesisRE/kiosk-mode">Kiosk Mode</a> (HACS) und 
 - [x] Klima, Kalender & Müllabfuhr, Tablet-Ansicht
 - [ ] Englische Oberfläche
 
+## ☕ Unterstützen
+
+A.M.Y. ist kostenlos. Wenn dir die Karte gefällt, freue ich mich über einen Kaffee: [buymeacoffee.com/esperimente](https://buymeacoffee.com/esperimente). Das hilft mir, weiterzubauen.
+
 ## 📄 Lizenz
 
 © 2026 **ESPerimente**. Du darfst A.M.Y. kostenlos **nutzen**. **Verändern, Weiterverbreiten und Verkaufen** sind nicht erlaubt. Die Einzelheiten stehen in der [LICENSE](LICENSE).
@@ -225,4 +229,4 @@ Fehler und Ideen bitte als [Issue](https://github.com/ESPerimente/amy-dashboard/
 
 **Install:** add `https://github.com/ESPerimente/amy-dashboard` as a custom HACS repository (type *Dashboard*), or copy `amy-dashboard-card.js` to `/config/www/amy/` and add `/local/amy/amy-dashboard-card.js` as a *JavaScript module* resource. Then create a dashboard with a *Panel* view and add the card `custom:amy-dashboard-card` with `fullscreen: true`.
 
-The interface is currently in German. **License:** free to use, no modification or redistribution. See [LICENSE](LICENSE).
+The interface is currently in German. **License:** free to use, no modification or redistribution. See [LICENSE](LICENSE). If you like it, you can [buy me a coffee](https://buymeacoffee.com/esperimente).
