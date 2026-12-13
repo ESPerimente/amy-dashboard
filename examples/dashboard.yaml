@@ -1,0 +1,58 @@
+# A.M.Y. Dashboard – Beispiel
+# Einstellungen → Dashboards → + Dashboard → Neu von Grund auf
+# Dashboard öffnen → ⋮ → Bearbeiten → ⋮ → Raw-Konfigurationseditor → alles ersetzen
+title: A.M.Y.
+views:
+  - title: A.M.Y.
+    path: amy
+    type: panel
+    cards:
+      - type: custom:amy-dashboard-card
+        title: A.M.Y.
+        subtitle: ALWAYS MINDING YOUR HOME
+        fullscreen: true
+        speak_on: device
+        tabs:
+          - brain
+          - chat
+          - cameras
+          - net
+          - energy
+          - server
+        info:
+          - calendar
+          - lights
+          - climate
+          - timer
+          - weather
+          - power
+        brain:
+          max: 180
+          min_neurons: 256
+          exclude:
+            - _signal
+            - _rssi
+            - _uptime
+            - _lqi
+        energy:
+          price: 0.35
+          batteries: true
+        cameras:
+          cameras:
+            - camera.einfahrt          # ANPASSEN
+            - camera.garten            # ANPASSEN
+          door:
+            entity: binary_sensor.haustuer   # ANPASSEN
+            name: Haustür
+        net:
+          zigbee: true
+          wifi: true
+          router_name: WLAN-Router
+        calendar:
+          days: 14
+        server:
+          interval: 15
+        quick:
+          - Licht aus
+          - Wie wird das Wetter?
+          - Welcher Müll kommt als Nächstes?
