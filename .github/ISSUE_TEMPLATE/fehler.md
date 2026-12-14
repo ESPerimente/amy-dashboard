@@ -8,7 +8,7 @@ labels: bug
 
 **Was hätte passieren sollen?**
 
-**Version** (steht oben in der Karte, z. B. 3.8.1):
+**Version** (steht oben in der Karte, z. B. 3.9.0):
 
 **Gerät / App** (z. B. Android Companion-App, Chrome am PC, Tablet):
 

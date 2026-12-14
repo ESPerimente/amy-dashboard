@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.9.0
+- Neu: Leiste „Was gerade läuft“ – Kodi mit Cover und Restzeit, Waschmaschine (WashData), Airfryer, Konvektor mit Timer, Spülmaschine; nur sichtbar, wenn etwas läuft, mit Wischen
+- Neu: Neuronen mit Lichtstrahl und Namensschild beim Schalten
+- Neu: Gedankenspur als Zeile in der Statusleiste
+- Neu: Schwarzer Hintergrund (Option `background`)
+- Neu: Eigene Infofelder mit Name, Attribut, Text und Aktion; Infofeld `media`
+- Neu: Chat lernt häufige Fragen als Schnellknöpfe; Mini-Diagramm (24 Std.) unter passenden Antworten
+- Neu: Ereignis-Zeitleiste bei den Kameras mit Spuren, Liste und Sprung zur Kamera
+- Neu: Funkradar für Zigbee und WLAN; Umschalter Radar / Zigbee / WLAN / Bluetooth
+- Neu: Bluetooth-Radar für Bermuda und iBeacon (Raum, Abstand, Signal, Anwesenheit)
+- Neu: Update-Zentrale im Server-Bereich, Installieren per Knopf (auf Wunsch mit Backup)
+- Visueller Editor behält Einstellungen aus YAML
+
 ## 3.8.1
 - Neu: Antworten werden geglättet (ohne Emojis, Überschriften und Listen), Option `clean_replies`
 - Neu: Stilhinweis an Fragen für lockere, kurze Antworten, Option `style_hint`

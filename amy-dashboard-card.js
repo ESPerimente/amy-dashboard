@@ -1,5 +1,5 @@
 /*
- * A.M.Y. Dashboard  –  v3.8.1
+ * A.M.Y. Dashboard  –  v3.9.0
  * Copyright (c) 2026 ESPerimente. Alle Rechte vorbehalten.
  * Nutzung gemäß LICENSE erlaubt – Veränderung und Weiterverbreitung nicht.
  * https://github.com/ESPerimente/amy-dashboard
@@ -9,7 +9,7 @@
  * Kalender & Müllabfuhr, automatische Tablet-Ansicht. Visueller Editor.
  * Keine Abhängigkeiten.
  */
-const AMY_VERSION = '3.8.1';
+const AMY_VERSION = '3.9.0';
 
 const TAB_DEFS = {
   brain:   { name: 'Gehirn',   icon: 'mdi:brain' },
@@ -23,7 +23,7 @@ const TAB_DEFS = {
   house:   { name: 'Haus',     icon: 'mdi:home-outline' },
   timer:   { name: 'Timer',    icon: 'mdi:timer-outline' },
 };
-const INFO_TYPES = { brain: 'Gehirn', lights: 'Lichter an', battery: 'Akku (niedrigster)', climate: 'Klima (Ø innen)', calendar: 'Termine & Müll', timer: 'Nächster Timer', weather: 'Wetter', connection: 'Verbindung', power: 'Leistung gesamt' };
+const INFO_TYPES = { brain: 'Gehirn', lights: 'Lichter an', battery: 'Akku (niedrigster)', climate: 'Klima (Ø innen)', calendar: 'Termine & Müll', timer: 'Nächster Timer', weather: 'Wetter', connection: 'Verbindung', power: 'Leistung gesamt', media: 'Medien (läuft gerade)' };
 const BRAIN_DOMAINS = ['light', 'switch', 'input_boolean', 'fan', 'climate', 'cover', 'lock', 'media_player', 'camera', 'binary_sensor', 'sensor', 'person', 'device_tracker', 'automation', 'timer', 'vacuum', 'remote'];
 const ACTIVE = ['on', 'open', 'playing', 'home', 'heat', 'cool', 'heat_cool', 'unlocked', 'active', 'recording', 'streaming', 'cleaning'];
 const TOGGLE = ['light', 'switch', 'input_boolean', 'fan', 'automation'];
@@ -163,6 +163,8 @@ const CSS = `
 :host{display:block}
 ha-card{background:radial-gradient(rgba(52,231,255,.07) 1px,transparent 1.4px) 0 0/22px 22px,linear-gradient(315deg,#0B0A1E,#04131C);border:1px solid rgba(52,231,255,.40);border-radius:18px;color:#CFEFFF;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
 ha-card{position:relative}
+ha-card.black{background:#000}
+.black .sheet{background:rgba(0,0,0,.97)}
 ha-card.fs{display:flex;flex-direction:column;border-radius:0;border:0;height:calc(100vh - var(--header-height,56px));height:calc(100dvh - var(--header-height,56px))}
 ha-card.fs.nohead{height:100vh;height:100dvh}
 *{box-sizing:border-box}
@@ -193,6 +195,15 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .fc{flex:none;font-size:10.5px;letter-spacing:1.2px;padding:4px 9px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(124,255,178,.12);color:#7CFFB2}
 .fc.bad{background:rgba(255,107,107,.14);color:#FF6B6B}
 .fc.ai{background:rgba(155,123,255,.16);color:#B9A6FF;min-width:0;flex:0 1 auto}
+.fc.ai .lg{display:none}.wide .fc.ai .lg,.fchips.notr .fc.ai .lg{display:inline}
+.fchips:not(.notr) .fc.ai{flex:none}
+.fc.tr{flex:1 1 0;min-width:0;position:relative;background:rgba(52,231,255,.06);color:#7FA9B8;letter-spacing:.4px;font-size:10px;padding:4px 9px;align-self:stretch;box-sizing:border-box}
+.fc.tr[hidden],.fc.tr:empty{visibility:hidden}
+.fc.tr span{position:absolute;left:9px;right:9px;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc.tr span.in{animation:trIn .28s ease-out}
+.fc.tr span.out{animation:trOut .28s ease-in forwards}
+@keyframes trIn{from{transform:translateY(60%);opacity:0}to{transform:translateY(-50%);opacity:1}}
+@keyframes trOut{from{transform:translateY(-50%);opacity:1}to{transform:translateY(-160%);opacity:0}}
 /* Navigation */
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;scrollbar-width:none;flex:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -241,13 +252,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .core .nums .act2 b{color:#fff;font-size:16px;margin:0 0 0 6px}
 .cbar{grid-column:1/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
 .cbar i{display:block;height:100%;background:linear-gradient(90deg,#34E7FF,#9B7BFF);transition:width .8s}
-.trace{margin:7px 2px 0;flex:none}
-.trace h5{margin:0 0 3px;font-size:12px;font-weight:500;color:#9B7BFF;letter-spacing:.5px}
-.trace #tr{height:38px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
-.trace #tr::-webkit-scrollbar{display:none}
-.trace #tr div{height:19px;line-height:19px!important;font-size:12.5px;color:#9FB8C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.55}
-.trace #tr div:nth-child(n+3){opacity:.6}
-.trace time{color:#5C7B88;margin-right:8px}
+.cvw{position:absolute;inset:0}
+.trace{display:none}
+.trace h5{margin:0 0 1px;font-size:8.5px;font-weight:500;color:#9B7BFF;letter-spacing:1.2px}
+.trace #tr{height:39px;overflow:hidden}
+.trace #tr div{height:13px;line-height:13px!important;font-size:9.5px;color:#9FB8C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trace #tr div:nth-child(2){opacity:.7}.trace #tr div:nth-child(n+3){opacity:.45}
+.trace time{color:#5C7B88;margin-right:6px}
 .dlg{display:grid;grid-template-columns:auto 1fr;align-content:start;gap:6px 14px;font-size:14px;width:100%;text-align:left;height:104px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;cursor:pointer}
 .dlg::-webkit-scrollbar{display:none}
 .dlg{height:auto!important;overflow:hidden!important;cursor:pointer}
@@ -269,6 +280,36 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .amd{font-size:15px;line-height:1.45;color:#E6F7FF;padding:4px 2px 10px}
 .amd .q{font-size:12.5px;color:#9FB8C4;margin-bottom:10px;letter-spacing:.3px}
 .amd .q small{color:#7FA9B8;letter-spacing:1.5px;margin-right:8px}
+.acts{position:relative;height:82px;flex:none;overflow:hidden;touch-action:pan-x;margin-top:7px}
+.acts[hidden]{display:none}
+.acts .cine{position:absolute;left:0;right:0;top:0;height:100%;margin:0;padding-right:20px;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.acts .cine.cur{transform:none;opacity:1}
+.acts .cine.up{transform:translateY(-108%);opacity:0;pointer-events:none}
+.acts .cine.dn{transform:translateY(108%);opacity:0;pointer-events:none}
+.acts .cine.nt{transition:none}
+.adots{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;z-index:2;pointer-events:none}
+.adots i{width:4px;height:4px;border-radius:2px;background:rgba(207,239,255,.3);transition:height .3s,background .3s}
+.adots i.on{height:12px;background:#34E7FF}
+.cine [hidden]{display:none!important}
+.cine.dev{padding:6px 10px 6px 6px}
+.cine.dev .noimg{width:42px;height:42px;border-radius:50%;border:1px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.cine.dev .noimg ha-icon{--mdc-icon-size:24px}
+.cine.dev b{font-size:14px;margin:0 0 4px}
+.cine.dev .pb i{background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 50%,#fff))}
+.cine .noimg ha-icon{--mdc-icon-size:30px}
+.cine.run .noimg{animation:pulse2b 2.4s ease-in-out infinite}
+@keyframes pulse2b{50%{box-shadow:0 0 22px var(--ac,#34E7FF)}}
+.cine{display:flex;gap:10px;align-items:center;margin-top:7px;padding:7px 10px 7px 7px;border-radius:14px;border:1px solid rgba(52,231,255,.28);background:rgba(10,24,34,.6);flex:none;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.cine[hidden]{display:none}
+.cine img,.cine .noimg{width:46px;height:64px;border-radius:8px;object-fit:cover;flex:none;background:#0A1822;box-shadow:0 0 14px rgba(52,231,255,.25)}
+.cine .noimg{display:flex;align-items:center;justify-content:center;color:#34E7FF;font-size:22px}
+.cine .ct{flex:1;min-width:0}
+.cine small{display:block;color:#7FA9B8;font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase}
+.cine b{display:block;font-weight:600;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 5px}
+.cine .pb{height:4px;border-radius:3px;background:rgba(52,231,255,.15);overflow:hidden}
+.cine .pb i{display:block;height:100%;background:linear-gradient(90deg,#34E7FF,#9B7BFF);transition:width 1s linear}
+.cine .tm{display:flex;justify-content:space-between;font-size:10.5px;color:#7FA9B8;margin-top:3px;font-variant-numeric:tabular-nums}
+.cine .pp{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(52,231,255,.45);display:flex;align-items:center;justify-content:center;color:#34E7FF;font-size:13px}
 .infos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px;flex:none}
 .inf{text-align:left;padding:5px 9px;border-radius:12px;border:1px solid rgba(52,231,255,.18);background:rgba(10,24,34,.6);min-width:0}
 .inf small{display:block;color:#7FA9B8;font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -279,6 +320,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .fs .chatpane{display:flex;flex-direction:column;height:100%}
 .fs .msgs{flex:1;height:auto;min-height:0}
 .m{max-width:86%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.mchart{margin-top:8px;padding:6px 8px 4px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(52,231,255,.18);white-space:normal}
+.mchart .mh{display:flex;justify-content:space-between;font-size:10.5px;color:#7FA9B8;letter-spacing:.6px}
+.mchart svg{display:block;width:100%;height:54px;margin-top:3px}
+.mchart .mx{display:flex;justify-content:space-between;font-size:9.5px;color:#5E8796}
+.chip.learn{border-color:rgba(155,123,255,.55);color:#C9B8FF}
 .m.a{align-self:flex-start;background:rgba(52,231,255,.10);border:1px solid rgba(52,231,255,.25)}
 .m.u{align-self:flex-end;background:#34E7FF;color:#04131C}
 .m.p{opacity:.6}
@@ -362,14 +408,36 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#7FA9B8;transition:.25s}
 .lrow.on .sw{background:rgba(255,200,87,.35)}
 .lrow.on .sw i{left:25px;background:#FFC857;box-shadow:0 0 10px #FFC857}
-.inf.link{border-color:rgba(255,200,87,.35)}
-.inf.link small:after{content:' ›';color:#FFC857}
 /* eingebettete HA-Karten (Live-Kamera, Alarmo, eigene Karten) */
 .hui,.xcards{--ha-card-background:rgba(10,24,34,.72);--card-background-color:#0a1822;--primary-background-color:#04131C;--secondary-background-color:#0a1822;--primary-text-color:#CFEFFF;--secondary-text-color:#7FA9B8;--ha-card-border-color:rgba(52,231,255,.18);--ha-card-border-width:1px;--ha-card-border-radius:16px;--primary-color:#34E7FF;--accent-color:#34E7FF;--divider-color:rgba(52,231,255,.15);--state-icon-color:#34E7FF;--mdc-theme-primary:#34E7FF;--ha-card-box-shadow:none}
 .xcards>*{display:block;margin-top:8px}
 .live{position:relative;border-radius:16px;overflow:hidden;min-height:120px;background:#02090d;border:1px solid rgba(52,231,255,.2)}
 .live .camtxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .live img.mjpeg{display:block;width:100%}
+.tline{margin-top:10px;padding:8px 10px 6px;border-radius:12px;border:1px solid rgba(52,231,255,.18);background:rgba(10,24,34,.6)}
+.tline[hidden]{display:none}
+.tlh{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1.3px;color:#7FA9B8;margin-bottom:6px}
+.tls{position:relative;border-radius:6px;background:rgba(52,231,255,.05);overflow:hidden;cursor:pointer}
+.tls i{position:absolute;min-width:4px;border-radius:2px;opacity:.85}
+.tls .ln{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.05)}
+.tll{margin-top:6px;border-top:1px solid rgba(255,255,255,.06)}
+.tll .er{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px;color:#CFEFFF;cursor:pointer}
+.tll .er.sel{background:rgba(52,231,255,.08);border-radius:8px}
+.tll .er i{flex:none;width:8px;height:8px;border-radius:2px}
+.tll .er time{flex:none;color:#34E7FF;font-variant-numeric:tabular-nums}
+.tll .er span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tll .er small{flex:none;color:#7FA9B8}
+.tll .er button{flex:none;border:1px solid rgba(52,231,255,.45);background:transparent;color:#34E7FF;border-radius:12px;padding:2px 9px;font-size:11px;cursor:pointer}
+.tll .more{display:block;width:100%;margin-top:6px;background:transparent;border:0;color:#34E7FF;font-size:12px;cursor:pointer}
+.tls i.sel{outline:2px solid #fff;opacity:1}
+.tls .now{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff}
+.tls .hr{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.07)}
+.tlx{position:relative;height:13px;font-size:9.5px;color:#5E8796;margin-top:2px}
+.tlx span{position:absolute;transform:translateX(-50%)}
+.tli{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px;margin-top:4px;font-size:12.5px;color:#CFEFFF}
+.tli small{color:#7FA9B8}
+.tli button{border:1px solid rgba(52,231,255,.45);background:transparent;color:#34E7FF;border-radius:14px;padding:3px 10px;font-size:11.5px;cursor:pointer}
+.tlk{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:#9FB8C4;margin-top:3px}.tlk i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
 .thumbs[hidden]{display:none}
 .thumb{flex:0 0 31%;min-width:96px;border-radius:12px;overflow:hidden;border:1px solid rgba(52,231,255,.2);background:#02090d;position:relative;padding:0}
@@ -381,6 +449,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #al>*{display:block;margin-top:8px}
 /* Netzwerk / Zigbee */
 .zmap{position:relative;height:270px}
+.nseg{display:flex;gap:6px;margin:0 0 8px;grid-column:1/-1}
+.nseg button{flex:1;padding:7px 0;border-radius:18px;border:1px solid rgba(52,231,255,.25);background:transparent;color:#7FA9B8;font-size:11px;letter-spacing:1.3px;cursor:pointer}
+.nseg button.act{background:rgba(52,231,255,.14);color:#34E7FF;border-color:#34E7FF}
+.rmap{position:relative;height:320px}.rmap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.rinfo{min-height:34px;margin-top:4px;padding:6px 10px;border-radius:10px;background:rgba(52,231,255,.06);font-size:12.5px;color:#CFEFFF;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rinfo b{font-weight:600}.rinfo small{color:#7FA9B8}
+.rkind{display:inline-block;width:8px;height:8px;margin-right:5px}.rkind.d{transform:rotate(45deg)}
 .zmap canvas{position:absolute;inset:0;width:100%;height:100%}
 .more{display:block;width:100%;margin-top:8px;padding:8px;border-radius:12px;border:1px solid rgba(52,231,255,.25);color:#34E7FF;font-size:12.5px}
 .zleg{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:#9FB8C4;margin-top:4px}
@@ -457,6 +532,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .krow .kh ha-icon{--mdc-icon-size:12px;margin-right:2px}
 .krow .bar{grid-column:2/-1;height:3px}
 /* Server */
+.ubtn{flex:none;border:1px solid rgba(255,200,87,.55);background:rgba(255,200,87,.08);color:#FFC857;border-radius:14px;padding:4px 11px;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.ubtn.arm{background:#FFC857;color:#04131C}
+.ubtn.all{margin-left:auto}
+.ubtn[disabled]{opacity:.6;cursor:default}
 .gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 2px}
 .gauge{position:relative;text-align:center;min-width:0}
 .gauge svg{width:100%;max-width:92px;display:block;margin:0 auto;transform:rotate(-90deg);overflow:visible}
@@ -531,7 +610,7 @@ ha-card.fs.wide{display:grid;grid-template-columns:104px minmax(0,1fr);grid-temp
 .wide.short .core h4{font-size:13px}
 .wide.short .core .nums b{font-size:14px}
 .wide.short .cbar{margin-top:3px}
-.wide.short .trace{display:none}
+.wide.short .trace #tr div:nth-child(n+2){display:none}
 .wide.short .dlg{height:70px;font-size:12.5px}
 .wide.short .infos{gap:4px;margin-top:5px}
 .wide.short .inf{padding:3px 8px}
@@ -676,6 +755,104 @@ class MeshView {
   }
 }
 
+/* Funkradar: alle Funkgeräte um das Haus, Abstand = Signalstärke */
+class RadarView {
+  constructor(canvas, opt) { this.cv = canvas; this.ctx = canvas.getContext ? canvas.getContext('2d') : null; this.blips = []; this.raf = 0; this.last = 0; this.ang = 0; this.W = 0; this.H = 0; this.sel = null; this.opt = opt || {}; this.sectors = []; }
+  set(blips) {
+    const old = new Map(this.blips.map((b) => [b.id, b]));
+    this.blips = blips.map((b) => ({ ...b, glow: old.has(b.id) ? old.get(b.id).glow : 0 }));
+  }
+  resize() {
+    if (!this.ctx) return;
+    const r = this.cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.W = r.width; this.H = r.height;
+    this.cv.width = Math.round(this.W * dpr); this.cv.height = Math.round(this.H * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  start() {
+    this.stop(); this.resize();
+    const loop = (ts) => {
+      this.raf = requestAnimationFrame(loop);
+      if (document.hidden || ts - this.last < 33) return;
+      const dt = Math.min(0.1, (ts - (this.last || ts)) / 1000);
+      this.last = ts; this.draw(dt);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  stop() { cancelAnimationFrame(this.raf); this.raf = 0; this.last = 0; }
+  geo() { const R = Math.min(this.W, this.H) / 2 - (this.opt.margin || 14); return { cx: this.W / 2, cy: this.H / 2, R }; }
+  pos(b) { const { cx, cy, R } = this.geo(); return { x: cx + Math.cos(b.a) * b.r * R, y: cy + Math.sin(b.a) * b.r * R }; }
+  hit(x, y) {
+    let best = null, bd = 22;
+    this.blips.forEach((b) => { const p = this.pos(b); const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = b; } });
+    return best;
+  }
+  draw(dt) {
+    const ctx = this.ctx; if (!ctx || !this.W) return;
+    const { cx, cy, R } = this.geo();
+    const prev = this.ang;
+    this.ang = (this.ang + dt * 1.6) % 6.2832;
+    ctx.clearRect(0, 0, this.W, this.H);
+    /* Ringe und Achsen */
+    ctx.strokeStyle = 'rgba(52,231,255,.16)'; ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75, 1].forEach((k) => { ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, 6.2832); ctx.stroke(); });
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+    ctx.fillStyle = 'rgba(127,169,184,.55)'; ctx.font = '9px Roboto, sans-serif'; ctx.textAlign = 'left';
+    if (this.opt.rings) this.opt.rings.forEach(([k, l]) => { ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, 6.2832); ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(l, cx + 4, cy - R * k + 10); });
+    else { ctx.fillText('STARK', cx + 4, cy - R * 0.25 + 10); ctx.fillText('SCHWACH', cx + 4, cy - R * 0.75 + 10); }
+    /* Bereiche (z. B. Räume bzw. Empfänger) */
+    if (this.sectors.length > 1) {
+      ctx.font = '600 9.5px Roboto, sans-serif'; ctx.textBaseline = 'middle';
+      this.sectors.forEach((sc) => {
+        ctx.strokeStyle = 'rgba(155,123,255,.28)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(sc.a0) * R, cy + Math.sin(sc.a0) * R); ctx.stroke();
+        const am = (sc.a0 + sc.a1) / 2, lx = cx + Math.cos(am) * (R + 13), ly = cy + Math.sin(am) * (R + 9);
+        ctx.fillStyle = 'rgba(185,166,255,.8)'; ctx.textAlign = 'center';
+        ctx.fillText(sc.label.length > 14 ? sc.label.slice(0, 13) + '…' : sc.label, lx, ly);
+      });
+      ctx.textBaseline = 'alphabetic';
+    }
+    /* Sweep-Fächer */
+    const steps = 24;
+    for (let i = 0; i < steps; i++) {
+      const a0 = this.ang - (i + 1) * 0.045, a1 = this.ang - i * 0.045;
+      ctx.fillStyle = `rgba(52,231,255,${(0.22 * (1 - i / steps)).toFixed(3)})`;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(160,250,255,.85)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(this.ang) * R, cy + Math.sin(this.ang) * R); ctx.stroke();
+    /* Haus in der Mitte */
+    ctx.fillStyle = '#34E7FF'; ctx.shadowColor = '#34E7FF'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 6.2832); ctx.fill(); ctx.shadowBlur = 0;
+    /* Blips */
+    const norm = (a) => ((a % 6.2832) + 6.2832) % 6.2832;
+    const crossed = (a) => { const p = norm(prev), n = norm(this.ang), x = norm(a); return p <= n ? x > p && x <= n : x > p || x <= n; };
+    const tnow = performance.now() / 1000;
+    this.blips.forEach((b) => {
+      if (crossed(b.a)) b.glow = 1;
+      b.glow = Math.max(0, b.glow - dt * 0.45);
+      const { x, y } = this.pos(b);
+      const base = b.ok ? 0.25 : 0.5 + 0.5 * Math.abs(Math.sin(tnow * 3));
+      const al = Math.min(1, base + b.glow * 0.9);
+      const sz = (b.kind === 'r' ? 4.2 : 3.2) + b.glow * 2.5;
+      ctx.globalAlpha = al; ctx.fillStyle = b.col; ctx.shadowColor = b.col; ctx.shadowBlur = 6 + 14 * b.glow;
+      ctx.beginPath();
+      if (b.kind === 'w') { ctx.moveTo(x, y - sz); ctx.lineTo(x + sz, y); ctx.lineTo(x, y + sz); ctx.lineTo(x - sz, y); ctx.closePath(); }
+      else ctx.arc(x, y, sz + (b.kind === 'b' ? 1 : 0), 0, 6.2832);
+      ctx.fill(); ctx.shadowBlur = 0;
+      if (b.kind === 'b') { ctx.strokeStyle = b.col; ctx.globalAlpha = al * 0.5; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, sz + 5 + 4 * Math.abs(Math.sin(tnow * 2 + b.a * 3)), 0, 6.2832); ctx.stroke(); }
+      if (b.always && b.name) {
+        ctx.globalAlpha = Math.min(1, 0.55 + b.glow * 0.45); ctx.fillStyle = '#fff'; ctx.font = '600 10px Roboto, sans-serif';
+        ctx.textAlign = x > cx ? 'right' : 'left'; ctx.fillText(b.name.length > 18 ? b.name.slice(0, 17) + '…' : b.name, x + (x > cx ? -8 : 8), y - 6);
+      } else if (b.glow > 0.35 && b.warn && b.name) {
+        ctx.globalAlpha = Math.min(1, (b.glow - 0.35) * 2.2); ctx.fillStyle = '#fff'; ctx.font = '600 10px Roboto, sans-serif';
+        ctx.textAlign = x > cx ? 'right' : 'left'; ctx.fillText(b.name.length > 20 ? b.name.slice(0, 19) + '…' : b.name, x + (x > cx ? -8 : 8), y - 6);
+      }
+      if (this.sel === b.id) { ctx.globalAlpha = 1; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, sz + 6, 0, 6.2832); ctx.stroke(); }
+    });
+    ctx.globalAlpha = 1;
+  }
+}
+
 class AmyDashboardCard extends HTMLElement {
   constructor() {
     super();
@@ -778,7 +955,7 @@ class AmyDashboardCard extends HTMLElement {
       ha.textContent = ok ? '● HAUS ONLINE' : '● HAUS OFFLINE';
     }
     const ai = r.getElementById('chipAi');
-    if (ai) ai.textContent = '● KI ASSIST · ' + (this._pl ? this._pl.name : '…');
+    if (ai) ai.innerHTML = '● KI <span class="lg">ASSIST </span>· ' + esc(this._pl ? this._pl.name : '…');
   }
 
   _loadPipeline() {
@@ -871,12 +1048,12 @@ class AmyDashboardCard extends HTMLElement {
     const head = c.fullscreen
       ? `<div class="fhead"><div><div class="ftitle">${esc(c.title)}</div><div class="fsub mono">${esc(c.subtitle)} · ${AMY_VERSION}</div></div>
            <div class="fr"><div class="fclock" id="fclock"></div><div class="fdate mono" id="fdate"></div></div></div>
-         <div class="fchips mono"><span class="fc" id="chipHa">● HAUS ONLINE</span><span class="fc ai" id="chipAi">● KI ASSIST · …</span></div>`
+         <div class="fchips mono ${this._cfg.trace_chip === false ? 'notr' : ''}"><span class="fc" id="chipHa">● HAUS ONLINE</span><span class="fc ai" id="chipAi">● KI ASSIST · …</span><span class="fc tr" id="chipTr" ${this._cfg.trace_chip === false ? 'hidden' : ''}></span></div>`
       : `<div class="head"><div class="orb" id="orb"><i></i></div>
            <div class="ht"><b>${esc(c.title)}</b><span id="status">Alle Systeme online.</span></div>
            <div class="clock" id="clock"></div></div>`;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>
-      <ha-card class="${c.fullscreen ? 'fs' : ''} ${c.hide_header ? 'nohead' : ''}" ${c.height ? `style="height:${esc(c.height)}"` : ''}>
+      <ha-card class="${c.fullscreen ? 'fs' : ''} ${c.hide_header ? 'nohead' : ''} ${c.background === 'gradient' ? '' : 'black'}" ${c.height ? `style="height:${esc(c.height)}"` : ''}>
         ${head}
         <div class="tabs" id="tabs"></div>
         <div class="body" id="body"></div>
@@ -969,7 +1146,22 @@ class AmyDashboardCard extends HTMLElement {
   }
 
   /* ------------------------------------------- Sprechen, Denken, Hören */
-  _notify() { this._listeners.forEach((f) => { try { f(); } catch (e) { /* egal */ } }); }
+  _notify() { this._listeners.forEach((f) => { try { f(); } catch (e) { /* egal */ } }); this._traceChip(); }
+  /* Gedankenspur als eine Zeile in der Statusleiste: neuer Gedanke schiebt den alten nach oben weg */
+  _traceChip() {
+    const c = this.shadowRoot && this.shadowRoot.getElementById('chipTr');
+    if (!c || this._cfg.trace_chip === false) return;
+    const l = this._traceLog[0];
+    const txt = l ? '› ' + l.text : '';
+    if (txt === this._trChipTxt) return;
+    this._trChipTxt = txt;
+    const old = [...c.querySelectorAll('span')];
+    old.forEach((o) => { o.className = 'out'; setTimeout(() => o.remove(), 300); });
+    if (!txt) return;
+    const n = document.createElement('span');
+    n.className = 'in'; n.textContent = txt;
+    c.appendChild(n);
+  }
 
   _unlockAudio() {
     if (!this._audio) this._audio = new Audio();
@@ -1051,6 +1243,171 @@ class AmyDashboardCard extends HTMLElement {
     return text + '\n\n(' + (typeof h === 'string' && h.trim() ? h.trim() : STYLE_HINT) + ')';
   }
 
+  /* ---- Laufende Geräte für die Startseite (Kodi, Waschmaschine, Airfryer, Konvektor, Spülmaschine) */
+  _activities() {
+    const c = this._cfg, S = this._hass.states, out = [];
+    if (c.activities === false) return out;
+    const ac = typeof c.activities === 'object' ? c.activities : {};
+    const fmtT = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(x); };
+    const fmtM = (min) => { const m = Math.max(0, Math.round(min)); return m >= 60 ? Math.floor(m / 60) + ' Std ' + pad(m % 60) + ' min' : m + ' min'; };
+    const hhmm = (ms) => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+    const txt = (s) => (s.entity_id + ' ' + (s.attributes.friendly_name || '')).toLowerCase();
+    /* Kodi / Medien */
+    if (c.cinema !== false) {
+      const cc = typeof c.cinema === 'object' ? c.cinema : {};
+      const ids = asList(cc.entity || cc.entities).length ? asList(cc.entity || cc.entities) : Object.keys(S).filter((k) => k.startsWith('media_player.'));
+      const pl = ids.map((k) => S[k]).filter((x) => x && (x.state === 'playing' || x.state === 'paused') && x.attributes.media_duration);
+      const st = pl.find((x) => x.state === 'playing') || pl[0];
+      if (st) {
+        const a = st.attributes, dur = num(a.media_duration) || 0;
+        let pos = num(a.media_position) || 0;
+        if (st.state === 'playing' && a.media_position_updated_at) pos += (Date.now() - new Date(a.media_position_updated_at).getTime()) / 1000;
+        pos = Math.min(dur, Math.max(0, pos));
+        const dev = (a.friendly_name || st.entity_id).replace(/^(Schlafzimmer|Wohnzimmer|Küche|Bad)\s+/i, '');
+        out.push({ key: 'media', pic: a.entity_picture || null, icon: 'mdi:movie-open', col: '#34E7FF', title: [a.media_series_title, a.media_title].filter(Boolean).join(' · ') || a.app_name || 'Wiedergabe',
+          sub: dev + ' · ' + (st.state === 'playing' ? 'läuft' : 'pausiert'), pct: dur ? (pos / dur) * 100 : null, left: fmtT(pos), right: '−' + fmtT(dur - pos) + ' · Ende ' + hhmm(Date.now() + (dur - pos) * 1000),
+          entity: st.entity_id, tap: 'playpause', btn: st.state === 'playing' ? '❚❚' : '▶', paused: st.state !== 'playing' });
+      }
+    }
+    /* Haushaltsgeräte */
+    const DEV = [
+      { key: 'washer', rx: /wasch|washdata|washer|washing/, not: /spül|spuel|dish|trockner|dryer/, name: 'Waschmaschine', icon: 'mdi:washing-machine', col: '#34E7FF', thr: 5 },
+      { key: 'dishwasher', rx: /spülmaschine|spuelmaschine|geschirrspül|geschirrspuel|dishwasher/, name: 'Spülmaschine', icon: 'mdi:dishwasher', col: '#7CFFB2', thr: 5 },
+      { key: 'airfryer', rx: /airfryer|air_fryer|fritteuse|heissluft|heißluft|maf65/, name: 'Airfryer', icon: 'mdi:pot-steam', col: '#FF8A5B', thr: 30 },
+      { key: 'convector', rx: /konvektor|convector|heizlüfter|heizluefter/, name: 'Konvektor', icon: 'mdi:radiator', col: '#FFC857', thr: 30, sw: true },
+    ];
+    const IDLE = /^(off|aus|idle|standby|bereit|ready|finished|fertig|done|complete|completed|unknown|unavailable|none|0|pause|paused|stop|stopped|leerlauf|inaktiv|inactive|not_running|false)$/i;
+    this._actRun = this._actRun || {};
+    DEV.forEach((d) => {
+      const o = ac[d.key];
+      if (o === false) return;
+      const oc = typeof o === 'object' ? o : {};
+      const all = Object.values(S).filter((x) => d.rx.test(txt(x)) && !(d.not && d.not.test(txt(x))));
+      const pick = (id, f) => (id ? S[id] || null : all.find(f) || null);
+      const power = pick(oc.power, (x) => isPower(x));
+      const sw = pick(oc.switch, (x) => /^(switch|climate|fan|input_boolean)\./.test(x.entity_id));
+      const stat = pick(oc.status, (x) => x.entity_id.startsWith('sensor.') && /status|state|zustand|phase|betrieb|working/.test(txt(x)) && !BAD(x) && num(x.state) === null);
+      const rem = pick(oc.remaining, (x) => x.entity_id.startsWith('sensor.') && /rest|remain|verbleib|time_left|left_time|countdown/.test(txt(x)));
+      const prog = pick(oc.progress, (x) => x.entity_id.startsWith('sensor.') && /progress|fortschritt/.test(txt(x)) && num(x.state) !== null);
+      const prg = pick(oc.program, (x) => x.entity_id.startsWith('sensor.') && /program|programm|modus|mode|recipe|rezept/.test(txt(x)) && !BAD(x));
+      const timer = pick(oc.timer, (x) => x.entity_id.startsWith('timer.') && x.state === 'active');
+      const temp = pick(oc.temperature, (x) => x.entity_id.startsWith('sensor.') && /temperat/.test(txt(x)) && x.attributes.device_class === 'temperature');
+      const thr = num(oc.threshold) ?? d.thr;
+      const w = power ? toWatt(power) : null;
+      const onSw = sw && /^(on|heat|heating|auto)$/.test(sw.state);
+      const onStat = stat && !BAD(stat) && !IDLE.test(String(stat.state).trim());
+      /* Leistung entscheidet; ein eingeschalteter Zwischenstecker allein heißt noch nicht „läuft“ */
+      const swCounts = oc.switch_runs ?? (d.sw || w === null);
+      const running = (w !== null && w >= thr) || (onSw && swCounts) || (onStat && (w === null || w >= 1));
+      const run = this._actRun[d.key] || (this._actRun[d.key] = { start: null, busy: false, on: false });
+      if (!running) { run.on = false; run.start = null; return; }
+      /* Startzeit: Schalter/Status über last_changed, sonst aus dem Leistungsverlauf */
+      if (!run.on) {
+        run.on = true; run.start = null;
+        const src = onSw && swCounts ? sw : onStat ? stat : null;
+        if (src) run.start = new Date(src.last_changed).getTime();
+        else if (power && this._hass.callWS && !run.busy) {
+          run.busy = true;
+          this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(Date.now() - 6 * 3600000).toISOString(), entity_ids: [power.entity_id], minimal_response: true, no_attributes: true, significant_changes_only: false })
+            .then((r) => {
+              const pts = asList(r && r[power.entity_id]).map((p) => ({ t: (p.lu || p.lc || 0) * 1000 || new Date(p.last_updated || p.last_changed).getTime(), v: num(p.s ?? p.state) })).filter((p) => p.v !== null);
+              /* Lauf beginnt nach einer Pause von mehr als 8 Minuten unter der Schwelle */
+              let start = null, lowSince = null;
+              pts.forEach((p) => {
+                if (p.v >= thr) { if (start === null || (lowSince !== null && p.t - lowSince > 8 * 60000)) start = p.t; lowSince = null; }
+                else if (lowSince === null) lowSince = p.t;
+              });
+              run.start = start || new Date(power.last_changed).getTime();
+            }).catch(() => { run.start = new Date(power.last_changed).getTime(); }).finally(() => { run.busy = false; });
+        }
+      }
+      let remMin = null;
+      if (timer) { const tr = timerRemain(timer); if (tr !== null) remMin = tr / 60; }
+      else if (rem && !BAD(rem)) {
+        const v = num(rem.state), u = String(rem.attributes.unit_of_measurement || 'min').toLowerCase();
+        if (v !== null) remMin = u.startsWith('h') ? v * 60 : u.startsWith('s') ? v / 60 : v;
+        else if (/^\d+:\d{2}(:\d{2})?$/.test(rem.state)) { const p = rem.state.split(':').map(Number); remMin = p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p[0] * 60 + p[1]; }
+        else if (!Number.isNaN(Date.parse(rem.state))) remMin = (Date.parse(rem.state) - Date.now()) / 60000;
+      }
+      const el = run.start ? Date.now() - run.start : null;
+      let pct = prog ? num(prog.state) : null;
+      if (pct === null && el !== null && remMin !== null) pct = (el / (el + remMin * 60000)) * 100;
+      const name = oc.name || d.name;
+      const extras = [prg && !BAD(prg) && !IDLE.test(prg.state) ? de(prg.state) : null, temp && num(temp.state) !== null ? Math.round(num(temp.state)) + ' °C' : null, w !== null && w >= 1 ? fmtPower(w) : null].filter(Boolean);
+      out.push({ key: d.key, icon: oc.icon || d.icon, col: oc.color || d.col, title: remMin !== null ? 'noch ' + fmtM(remMin) : el !== null ? 'läuft seit ' + fmtM(el / 60000) : 'läuft',
+        sub: name + (extras.length ? ' · ' + extras.join(' · ') : ''), pct, left: el !== null ? 'seit ' + fmtM(el / 60000) : '', right: remMin !== null ? 'fertig ' + hhmm(Date.now() + remMin * 60000) : '',
+        entity: (power || sw || stat || rem || {}).entity_id, tap: 'more', btn: null, paused: false });
+    });
+    return out;
+  }
+  /* Häufige Fragen merken (nur auf diesem Gerät) */
+  _countAsk(text) {
+    if (this._cfg.learn_quick === false) return;
+    const k = String(text).trim();
+    if (k.length < 4 || /^(\d+|nummer \d+|ja|nein|ok|danke)$/i.test(k)) return;
+    let m = {};
+    try { m = JSON.parse(localStorage.getItem('amy_quick') || '{}') || {}; } catch (e) { m = {}; }
+    const key = k.toLowerCase().replace(/[?.!]+$/, '');
+    m[key] = { t: k.replace(/[.!]+$/, ''), n: ((m[key] && m[key].n) || 0) + 1, at: Date.now() };
+    const keys = Object.keys(m).sort((a, b) => m[b].n - m[a].n).slice(0, 40);
+    const out = {}; keys.forEach((x) => { out[x] = m[x]; });
+    try { localStorage.setItem('amy_quick', JSON.stringify(out)); } catch (e) { /* egal */ }
+    this._quickDirty = true;
+  }
+  _learnedQuick() {
+    try {
+      const m = JSON.parse(localStorage.getItem('amy_quick') || '{}') || {};
+      return Object.values(m).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n || b.at - a.at).map((x) => x.t);
+    } catch (e) { return []; }
+  }
+  /* Passenden Sensor für ein Mini-Diagramm unter der Antwort finden */
+  _chartFor(text) {
+    if (this._cfg.reply_charts === false || !this._hass) return null;
+    const tx = String(text).toLowerCase();
+    const kind = /temperatur|warm|kalt|grad|°/.test(tx) ? 'temperature' : /feucht|humid/.test(tx) ? 'humidity' : /strom|leistung|verbrauch|watt/.test(tx) ? 'power' : null;
+    if (!kind) return null;
+    const words = tx.replace(/[^a-zäöüß0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length >= 4 && !/^(temperatur|warm|kalt|grad|feucht|luftfeuchte|luftfeuchtigkeit|strom|leistung|verbrauch|watt|gerade|aktuell|jetzt|heute|bitte|wieviel|welche|unser|unsere|meine|haben)$/.test(w));
+    const S = this._hass.states;
+    const cands = Object.values(S).filter((s) => s.entity_id.startsWith('sensor.') && s.attributes.device_class === kind && !BAD(s) && num(s.state) !== null
+      && !/cpu|processor|prozessor|slzb|core|chip|batter/i.test(s.entity_id));
+    if (!cands.length) return null;
+    const score = (s) => { const n = (s.entity_id + ' ' + (s.attributes.friendly_name || '')).toLowerCase(); return words.reduce((a, w) => a + (n.includes(w) ? 1 : 0), 0); };
+    const best = cands.map((s) => [score(s), s]).sort((a, b) => b[0] - a[0])[0];
+    if (!best || best[0] === 0) return words.length ? null : null;
+    return best[1].entity_id;
+  }
+  async _drawCharts(root) {
+    const boxes = [...root.querySelectorAll('.mchart[data-c]')];
+    if (!boxes.length || !this._hass || !this._hass.callWS) return;
+    this._chartCache = this._chartCache || {};
+    for (const el of boxes) {
+      const id = el.dataset.c;
+      let c = this._chartCache[id];
+      if (!c || Date.now() - c.t > 5 * 60000) {
+        try {
+          const r = await this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(Date.now() - 24 * 3600000).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false });
+          c = { t: Date.now(), pts: asList(r && r[id]).map((p) => [(p.lu || p.lc || 0) * 1000 || new Date(p.last_updated || p.last_changed).getTime(), num(p.s ?? p.state)]).filter((p) => p[1] !== null) };
+        } catch (e) { c = { t: Date.now(), pts: [] }; }
+        this._chartCache[id] = c;
+      }
+      if (!el.isConnected) continue;
+      const st = this._hass.states[id], u = (st && st.attributes.unit_of_measurement) || '';
+      const pts = c.pts.slice();
+      if (st && num(st.state) !== null) pts.push([Date.now(), num(st.state)]);
+      if (pts.length < 2) { el.innerHTML = '<div class="mh"><span>Kein Verlauf</span></div>'; continue; }
+      const W = 260, H = 54, t0 = Date.now() - 24 * 3600000;
+      const vs = pts.map((p) => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), rg = hi - lo || 1;
+      const xy = pts.map(([ts, v]) => [Math.max(0, ((ts - t0) / 86400000) * W), H - 4 - ((v - lo) / rg) * (H - 10)]);
+      const line = xy.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const f = (v) => (Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v)).toString().replace('.', ',');
+      const nm = cleanName((st && st.attributes.friendly_name) || id);
+      el.innerHTML = `<div class="mh"><span>${esc(nm)} · 24 Std.</span><span>${f(vs[vs.length - 1])} ${esc(u)}</span></div>
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="mg${id.length}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#34E7FF" stop-opacity=".35"/><stop offset="1" stop-color="#34E7FF" stop-opacity="0"/></linearGradient></defs>
+        <polygon points="0,${H} ${line} ${W},${H}" fill="url(#mg${id.length})"/><polyline points="${line}" fill="none" stroke="#34E7FF" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="3" fill="#fff"/></svg>
+        <div class="mx"><span>min ${f(lo)} ${esc(u)}</span><span>max ${f(hi)} ${esc(u)}</span></div>`;
+    }
+  }
   async _ask(text) {
     text = (text || '').trim();
     if (!text || !this._hass) return;
@@ -1062,7 +1419,9 @@ class AmyDashboardCard extends HTMLElement {
     this._trace('Frage › ' + text);
     this._setOrb('think', 'Denke nach …');
     const wantTts = c.speak_on !== 'off' && c.speak_replies !== false;
-    const show = (reply) => { last.t = (c.clean_replies === false ? reply : plainReply(reply)) || '(keine Antwort)'; delete last.pending; this._setOrb('speak', 'Antwort …'); };
+    this._countAsk(text);
+    const chartFor = this._chartFor(text);
+    const show = (reply) => { last.t = (c.clean_replies === false ? reply : plainReply(reply)) || '(keine Antwort)'; delete last.pending; if (chartFor) last.chart = chartFor; this._setOrb('speak', 'Antwort …'); };
     let res = null;
     if (c.use_pipeline !== false && this._hass.connection && this._hass.connection.subscribeMessage) {
       try { res = await this._runPipeline(this._withHint(text), wantTts, show); } catch (e) { this._trace('Pipeline › ' + e.message); }
@@ -1273,11 +1632,33 @@ class AmyDashboardCard extends HTMLElement {
   _infoList() {
     const c = this._cfg;
     const base = c.info || ['brain', 'lights', 'battery', 'timer', 'weather', 'connection'];
-    return [...asList(base).map((x) => (typeof x === 'string' ? { type: x } : x)), ...asList(c.info_entities).map((e) => ({ type: 'entity', entity: e }))];
+    const key = JSON.stringify([base, c.info_entities]);
+    if (this._infoKey !== key) {
+      this._infoKey = key;
+      this._infoCache = [...asList(base).map((x) => (typeof x === 'string' ? { type: x } : { type: x.type || 'entity', ...x })), ...asList(c.info_entities).map((e) => (typeof e === 'string' ? { type: 'entity', entity: e } : { ...e, type: 'entity' }))];
+    }
+    return this._infoCache;
+  }
+  _infoRun(it) {
+    const h = this._hass; if (!h) return;
+    const r = it.tap_action;
+    if (r && typeof r === 'object') {
+      const [d, sv] = String(r.action || r.service || '').split('.');
+      if (d && sv) h.callService(d, sv, r.data || {}, r.target || undefined);
+      return;
+    }
+    const e = it.entity; if (!e) return;
+    const dom = e.split('.')[0];
+    if (r === 'more-info') return this._moreInfo(e);
+    if (dom === 'script') h.callService('script', 'turn_on', { entity_id: e });
+    else if (dom === 'scene') h.callService('scene', 'turn_on', { entity_id: e });
+    else if (dom === 'button' || dom === 'input_button') h.callService(dom, 'press', { entity_id: e });
+    else if (dom === 'media_player') h.callService('media_player', 'media_play_pause', { entity_id: e });
+    else h.callService('homeassistant', 'toggle', { entity_id: e });
   }
   _infoTile(it, ctx) {
     const S = this._hass.states;
-    const T = (label, val, entity, warn, open) => ({ label, val, entity, warn, open });
+    const T = (label, val, entity, warn, open) => ({ label, val, entity, warn, open: it.tap_panel || open, run: it.tap_action || null });
     switch (it.type) {
       case 'brain': return T(it.name || 'Gehirn', (ctx.neurons || 0) + ' Neuronen', null, false, 'brain');
       case 'lights': return T(it.name || 'Lichter', Object.keys(S).filter((k) => k.startsWith('light.') && S[k].state === 'on').length + ' an', null, false, 'lights');
@@ -1322,12 +1703,29 @@ class AmyDashboardCard extends HTMLElement {
         const tot = e.total_entity ? toWatt(S[e.total_entity]) : Object.values(S).filter(isPower).reduce((a, s) => a + (toWatt(s) || 0), 0);
         return T(it.name || 'Leistung', fmtPower(tot), null, false, 'energy');
       }
+      case 'media': {
+        const ids = asList(it.entity).length ? asList(it.entity) : Object.keys(S).filter((k) => k.startsWith('media_player.'));
+        const pl = ids.map((k) => S[k]).filter((s) => s && !BAD(s));
+        const act = pl.find((s) => s.state === 'playing') || pl.find((s) => s.state === 'paused');
+        if (!act) return T(it.name || 'Medien', asList(it.entity).length === 1 && pl[0] ? de(pl[0].state) : 'nichts läuft', ids.length === 1 ? ids[0] : null);
+        const a = act.attributes;
+        const tit = [a.media_series_title, a.media_title].filter(Boolean).join(' · ') || a.app_name || de(act.state);
+        return T(it.name || (a.friendly_name || 'Medien').replace(/^(Schlafzimmer|Wohnzimmer|Küche|Bad)\s+/i, ''), (act.state === 'paused' ? '❚❚ ' : '▶ ') + tit, act.entity_id);
+      }
       case 'connection': return T(it.name || 'Verbindung', this._hass.connected === false ? 'getrennt' : 'online', null, this._hass.connected === false, 'net');
       default: {
         const st = S[it.entity];
         if (!st) return T(it.name || it.entity || '?', 'nicht gefunden', null, true);
-        const u = st.attributes.unit_of_measurement;
-        return T(it.name || st.attributes.friendly_name || it.entity, BAD(st) ? 'n/a' : de(st.state) + (u ? ' ' + u : ''), it.entity, BAD(st));
+        const a = st.attributes, dom = it.entity.split('.')[0], u = a.unit_of_measurement;
+        let val;
+        if (it.attribute) { const av = a[it.attribute]; val = av === undefined || av === null ? '–' : de(String(av)) + (it.unit ? ' ' + it.unit : ''); }
+        else if (dom === 'media_player' && (st.state === 'playing' || st.state === 'paused')) val = (st.state === 'paused' ? '❚❚ ' : '▶ ') + ([a.media_series_title, a.media_title].filter(Boolean).join(' · ') || a.app_name || de(st.state));
+        else if (['script', 'scene', 'button', 'input_button'].includes(dom)) val = it.text || (dom === 'script' && st.state === 'on' ? 'läuft …' : 'starten');
+        else val = BAD(st) ? 'n/a' : de(st.state) + (u ? ' ' + u : '');
+        const t = T(it.name || a.friendly_name || it.entity, val, it.entity, BAD(st));
+        if (!t.run && ['script', 'scene', 'button', 'input_button'].includes(dom)) t.run = 'run';
+        if (!t.run && it.tap === 'toggle') t.run = 'toggle';
+        return t;
       }
     }
   }
@@ -1343,18 +1741,19 @@ class AmyDashboardCard extends HTMLElement {
     const showInfo = bc.show_info !== false, showInput = bc.show_input !== false;
     pane.classList.add('brainpane');
     pane.innerHTML = `
-      <div class="bwrap" id="bw"><canvas id="cv"></canvas><div class="bpop" id="pop" hidden></div></div>
+      <div class="bwrap" id="bw"><div class="cvw" id="cvw"><canvas id="cv"></canvas></div><div class="bpop" id="pop" hidden></div></div>
       <div class="box core"><h4>NEURAL CORE</h4><span class="mood mono" id="mood">BEREIT</span>
         <div class="nums" id="nums"></div><div class="cbar"><i id="cb"></i></div></div>
-      <div class="trace mono"><h5>GEDANKENSPUR</h5><div id="tr"></div></div>
       <div class="box dlg" id="dlg"></div>
+      <div class="acts" id="acts" hidden><div class="adots" id="adots"></div></div>
       ${showInfo ? '<div class="infos" id="inf"></div>' : ''}
       ${showInput ? this._inputRow(t) : ''}`;
     this._wireInput(pane);
     const q = (id) => pane.querySelector('#' + id);
     const cv = q('cv');
     const ctx = cv.getContext ? cv.getContext('2d') : null;
-    let nodes = [], edges = [], adj = [], pulses = [], rings = [], sig = '', raf = 0, last = 0, W = 0, H = 0;
+    let nodes = [], edges = [], adj = [], pulses = [], rings = [], tags = [], beams = [], sig = '', raf = 0, last = 0, W = 0, H = 0;
+    const showTags = bc.labels !== false;
     const REST_X = -0.12;
     let rotY = -1.25, rotX = REST_X, released = 0, drag = null, sel = -1, spark = 0, infoTick = null, ro = null, neurons = 0, onCnt = 0, badCnt = 0;
 
@@ -1509,16 +1908,99 @@ class AmyDashboardCard extends HTMLElement {
       if (b.dataset.a === 't') this._act(n.id); else this._moreInfo(n.id);
     };
 
+    const fmtT = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(x); };
+    const fmtM = (min) => { const m = Math.max(0, Math.round(min)); return m >= 60 ? Math.floor(m / 60) + ' Std ' + pad(m % 60) + ' min' : m + ' min'; };
+    const actEls = new Map();
+    const car = { key: null, at: Date.now(), hold: 0 };
+    const showAct = (key, dir) => {
+      const box = q('acts'); if (!box) return;
+      const cur = car.key && actEls.get(car.key), nx = actEls.get(key);
+      if (!nx || key === car.key) return;
+      nx.classList.add('nt'); nx.classList.remove('up', 'dn', 'cur'); nx.classList.add(dir > 0 ? 'dn' : 'up');
+      void nx.offsetWidth; nx.classList.remove('nt', 'up', 'dn'); nx.classList.add('cur');
+      if (cur) { cur.classList.remove('cur'); cur.classList.add(dir > 0 ? 'up' : 'dn'); }
+      car.key = key; car.at = Date.now();
+    };
+    const stepAct = (dir) => {
+      const keys = [...actEls.keys()]; if (keys.length < 2) return;
+      const i = Math.max(0, keys.indexOf(car.key));
+      showAct(keys[(i + dir + keys.length) % keys.length], dir);
+      drawDots();
+    };
+    const drawDots = () => {
+      const d = q('adots'); if (!d) return;
+      const keys = [...actEls.keys()];
+      d.innerHTML = keys.length > 1 ? keys.map((k) => `<i class="${k === car.key ? 'on' : ''}"></i>`).join('') : '';
+    };
+    const renderActs = () => {
+      const box = q('acts');
+      if (!box || !this._hass) return;
+      const list = this._activities();
+      const keys = new Set(list.map((a) => a.key));
+      actEls.forEach((el, k) => { if (!keys.has(k)) { el.remove(); actEls.delete(k); if (car.key === k) car.key = null; } });
+      box.hidden = !list.length;
+      list.forEach((a) => {
+        let el = actEls.get(a.key);
+        const sig = [a.pic, a.icon, a.title.replace(/\d+/g, ''), a.col].join('|');
+        if (!el) { el = document.createElement('button'); el.className = 'cine dn' + (a.key === 'media' ? '' : ' dev'); el.dataset.k = a.key; actEls.set(a.key, el); box.appendChild(el); }
+        if (el.dataset.sig !== sig) {
+          el.dataset.sig = sig;
+          el.style.setProperty('--ac', a.col || '#34E7FF');
+          el.innerHTML = `${a.pic ? `<img src="${esc(a.pic)}" alt="">` : `<div class="noimg" style="color:${a.col || '#34E7FF'}"><ha-icon icon="${esc(a.icon || 'mdi:play')}"></ha-icon></div>`}<div class="ct"><small class="cs"></small><b class="ctt"></b><div class="pb"><i></i></div><div class="tm"><span class="cl"></span><span class="cr"></span></div></div><div class="pp"></div>`;
+        }
+        el.classList.toggle('run', !a.paused);
+        el.dataset.e = a.entity || '';
+        el.dataset.tap = a.tap || 'more';
+        el.querySelector('.cs').textContent = a.sub || '';
+        el.querySelector('.ctt').textContent = a.title;
+        const pb = el.querySelector('.pb');
+        pb.hidden = a.pct === null || a.pct === undefined;
+        if (!pb.hidden) pb.firstChild.style.width = Math.max(0, Math.min(100, a.pct)).toFixed(2) + '%';
+        el.querySelector('.cl').textContent = a.left || '';
+        el.querySelector('.cr').textContent = a.right || '';
+        const pp = el.querySelector('.pp');
+        pp.hidden = !a.btn; pp.textContent = a.btn || '';
+      });
+      if (!car.key || !actEls.has(car.key)) { const k = list[0] && list[0].key; if (k) { car.key = null; showAct(k, 1); } }
+      /* automatisch weiter, von unten nach oben; nach Wischen kurz Pause */
+      const every = (num(this._cfg.activities_interval) || 6) * 1000;
+      if (actEls.size > 1 && Date.now() - car.at > every && Date.now() > car.hold) stepAct(1);
+      drawDots();
+    };
+    if (q('acts')) {
+      const box = q('acts');
+      let y0 = null, swiped = false;
+      box.addEventListener('pointerdown', (e) => { y0 = e.clientY; swiped = false; });
+      box.addEventListener('pointerup', (e) => {
+        if (y0 === null) return;
+        const dy = e.clientY - y0; y0 = null;
+        if (Math.abs(dy) > 25) { swiped = true; car.hold = Date.now() + 20000; stepAct(dy < 0 ? 1 : -1); }
+      });
+      box.addEventListener('wheel', (e) => { if (actEls.size < 2) return; e.preventDefault(); if (Date.now() - car.at < 450) return; car.hold = Date.now() + 20000; stepAct(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+      box.onclick = (e) => {
+        if (swiped) { swiped = false; return; }
+        const el = e.target.closest('.cine'); if (!el || !this._hass) return;
+        const id = el.dataset.e; if (!id) return;
+        if (el.dataset.tap === 'playpause') this._hass.callService('media_player', 'media_play_pause', { entity_id: id });
+        else this._moreInfo(id);
+      };
+    }
     const renderInfos = () => {
+      renderActs();
       const el = q('inf');
       if (!el || !this._hass) return;
       el.innerHTML = this._infoList().map((it) => {
         const v = this._infoTile(it, { neurons });
-        return `<button class="inf ${v.warn ? 'warn' : ''} ${v.open ? 'link' : ''}" ${v.open ? `data-open="${v.open}"` : v.entity ? `data-e="${esc(v.entity)}"` : ''}><small>${esc(v.label)}</small><b>${esc(v.val)}</b></button>`;
+        const i = this._infoList().indexOf(it);
+        return `<button class="inf ${v.warn ? 'warn' : ''} ${v.open || v.run ? 'link' : ''}" ${v.run ? `data-run="${i}"` : v.open ? `data-open="${v.open}"` : v.entity ? `data-e="${esc(v.entity)}"` : ''}><small>${esc(v.label)}</small><b>${esc(v.val)}</b></button>`;
       }).join('');
     };
     pane.querySelector('.core').onclick = () => this._openPanel('brain');
-    if (q('inf')) q('inf').onclick = (e) => { const b = e.target.closest('[data-e],[data-open]'); if (!b) return; if (b.dataset.open) this._openPanel(b.dataset.open); else this._moreInfo(b.dataset.e); };
+    if (q('inf')) q('inf').onclick = (e) => {
+      const b = e.target.closest('[data-e],[data-open],[data-run]'); if (!b) return;
+      if (b.dataset.run !== undefined) { const it = this._infoList()[+b.dataset.run]; if (it) this._infoRun(it); renderInfos(); return; }
+      if (b.dataset.open) this._openPanel(b.dataset.open); else this._moreInfo(b.dataset.e);
+    };
 
     const renderCore = () => {
       const now = Date.now();
@@ -1530,7 +2012,7 @@ class AmyDashboardCard extends HTMLElement {
       m.className = 'mood mono ' + this._mood;
       m.textContent = MOOD_TXT[this._mood] || 'BEREIT';
       const trHtml = this._traceLog.slice(0, 15).map((x) => `<div><time>${pad(x.t.getHours())}:${pad(x.t.getMinutes())}:${pad(x.t.getSeconds())}</time>› ${esc(x.text)}</div>`).join('') || '<div><time>--:--:--</time>› WARTE AUF SIGNALE</div>';
-      if (trHtml !== this._trLast) { this._trLast = trHtml; q('tr').innerHTML = trHtml; q('tr').scrollTop = 0; }
+      if (q('tr') && trHtml !== this._trLast) { this._trLast = trHtml; q('tr').innerHTML = trHtml; q('tr').scrollTop = 0; }
       const u = [...this._msgs].reverse().find((x) => x.r === 'u');
       const a = [...this._msgs].reverse().find((x) => x.r === 'a');
       const dlgHtml = `<small>SIE</small><span class="u">${esc(u ? u.t : '…')}</span><small class="a">AMY</small><span class="a">${a ? md(a.t) : esc(t.greeting || 'Alle Systeme online. Tippe ein Neuron an oder sprich mit mir.')}</span>`;
@@ -1542,7 +2024,7 @@ class AmyDashboardCard extends HTMLElement {
     q('dlg').onclick = () => this._selectType('chat');
 
     const resize = () => {
-      const r = q('bw').getBoundingClientRect();
+      const r = q('cvw').getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       W = r.width; H = r.height;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -1640,6 +2122,44 @@ class AmyDashboardCard extends HTMLElement {
           ctx.beginPath(); ctx.arc(n.px, n.py, r + 8, 0, 6.283); ctx.stroke();
         }
       });
+      /* Strahl vom geschalteten Neuron zur Mitte */
+      for (let k = beams.length - 1; k >= 0; k--) {
+        const b = beams[k]; b.t += dt / 0.9;
+        if (b.t >= 1) { beams.splice(k, 1); continue; }
+        const n = nodes[b.i]; if (!n) { beams.splice(k, 1); continue; }
+        const f = 1 - b.t;
+        const gr = ctx.createLinearGradient(n.px, n.py, ox, oy);
+        gr.addColorStop(0, `rgba(255,255,255,${(0.9 * f).toFixed(3)})`); gr.addColorStop(1, 'rgba(52,231,255,0)');
+        ctx.globalAlpha = 1; ctx.strokeStyle = gr; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(n.px, n.py); ctx.lineTo(ox, oy); ctx.stroke();
+        const e = Math.min(1, b.t * 1.4), x = n.px + (ox - n.px) * e, y = n.py + (oy - n.py) * e, sz = 16;
+        ctx.globalAlpha = f; ctx.drawImage(SP_W, x - sz / 2, y - sz / 2, sz, sz);
+      }
+      /* Namensschilder */
+      ctx.globalCompositeOperation = 'source-over';
+      if (tags.length) {
+        ctx.font = '600 11px Roboto, sans-serif'; ctx.textBaseline = 'middle';
+        const placed = [];
+        for (let k = tags.length - 1; k >= 0; k--) {
+          const tg = tags[k]; tg.t += dt;
+          if (tg.t >= 3.2) { tags.splice(k, 1); continue; }
+          const n = nodes[tg.i]; if (!n) { tags.splice(k, 1); continue; }
+          const al = tg.t < 0.25 ? tg.t / 0.25 : tg.t > 2.4 ? Math.max(0, 1 - (tg.t - 2.4) / 0.8) : 1;
+          const txt = tg.text.length > 30 ? tg.text.slice(0, 29) + '…' : tg.text;
+          const tw = ctx.measureText(txt).width + 14;
+          let x = n.px + 12, y = n.py - 14 - tg.t * 5;
+          if (x + tw > W - 4) x = n.px - 12 - tw;
+          /* Schilder nicht übereinander legen: bei Überschneidung nach oben ausweichen */
+          for (let g = 0; g < 6 && placed.some((p) => x < p[0] + p[2] && x + tw > p[0] && Math.abs(y - p[1]) < 22); g++) y -= 24;
+          placed.push([x, y, tw]);
+          ctx.globalAlpha = al * 0.88; ctx.fillStyle = 'rgba(2,10,16,.92)';
+          ctx.strokeStyle = tg.on ? 'rgba(124,255,178,.7)' : 'rgba(52,231,255,.6)'; ctx.lineWidth = 1;
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y - 10, tw, 20, 10); else ctx.rect(x, y - 10, tw, 20); ctx.fill(); ctx.stroke();
+          ctx.globalAlpha = al; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x + 7, y + 0.5);
+          ctx.globalAlpha = al * 0.6; ctx.strokeStyle = '#34E7FF';
+          ctx.beginPath(); ctx.moveTo(n.px, n.py); ctx.lineTo(x < n.px ? x + tw : x, y); ctx.stroke();
+        }
+      }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
     };
@@ -1669,7 +2189,7 @@ class AmyDashboardCard extends HTMLElement {
 
     return {
       show: () => {
-        if (window.ResizeObserver && !ro) { ro = new ResizeObserver(resize); ro.observe(q('bw')); }
+        if (window.ResizeObserver && !ro) { ro = new ResizeObserver(resize); ro.observe(q('cvw')); }
         resize();
         cancelAnimationFrame(raf); last = 0;
         raf = requestAnimationFrame(frame);
@@ -1697,7 +2217,15 @@ class AmyDashboardCard extends HTMLElement {
           if (!first && n.lc && lc && lc !== n.lc) {
             fire(i, 1); signal();
             const dom = n.id.split('.')[0];
-            if (dom !== 'sensor' && !trEx.some((x) => n.id.toLowerCase().includes(x))) this._trace(((st.attributes.friendly_name) || n.id) + ' › ' + de(st.state));
+            if (dom !== 'sensor' && !trEx.some((x) => n.id.toLowerCase().includes(x))) {
+              const nm = (st.attributes.friendly_name) || n.id;
+              this._trace(nm + ' › ' + de(st.state));
+              if (showTags) {
+                tags = tags.filter((x) => x.i !== i); tags.push({ i, text: nm + ' · ' + de(st.state), t: 0, on: n.on });
+                if (tags.length > 4) tags.shift();
+                beams.push({ i, t: 0 }); if (beams.length > 8) beams.shift();
+              }
+            }
           } else if (!first && n.lu && lu && lu !== n.lu) { fire(i, 0.35); signal(); }
           n.lc = lc; n.lu = lu;
         });
@@ -1735,6 +2263,7 @@ class AmyDashboardCard extends HTMLElement {
     });
     if (pins.length) q('ei').src = img;
     pane.onclick = (e) => { const r = e.target.closest('[data-e]'); if (r) this._moreInfo(r.dataset.e); };
+
     return {
       update: () => {
         if (!this._hass) return;
@@ -1796,7 +2325,7 @@ class AmyDashboardCard extends HTMLElement {
       <div class="box" id="nwb" hidden><div class="bh"><span>NETZWERK</span><span id="nws"></span></div><div class="kv" id="nw"></div></div>
       <div class="box" id="zcb" hidden><div class="bh"><span>ZIGBEE-KOORDINATOR</span><span id="zcs"></span></div><div class="kv" id="zc"></div></div>
       <div class="box" id="adb" hidden><div class="bh"><span>ADD-ONS</span><span id="ads"></span></div><div id="ad"></div></div>
-      <div class="box" id="upb" hidden><div class="bh"><span>UPDATES</span><span id="ups"></span></div><div id="ud"></div></div>
+      <div class="box" id="upb" hidden><div class="bh"><span>UPDATE-ZENTRALE</span><span id="ups"></span></div><div id="ud"></div></div>
       <div class="hint" id="sh"></div>`;
     const q = (id) => pane.querySelector('#' + id);
     const coordMatch = asList(t.coordinator_match).length ? asList(t.coordinator_match).map((x) => String(x).toLowerCase()) : ['slzb', 'smlight'];
@@ -1997,16 +2526,43 @@ class AmyDashboardCard extends HTMLElement {
         q('adb').hidden = false;
       }
 
-      /* Updates */
-      const ups = Object.values(S()).filter((s) => s.entity_id.startsWith('update.') && s.state === 'on');
-      q('ud').innerHTML = ups.map((s) => `<div class="nrow" data-e="${esc(s.entity_id)}"><ha-icon icon="mdi:package-up"></ha-icon><div class="nn"><b>${esc(s.attributes.title || s.attributes.friendly_name || s.entity_id)}</b><small>${esc(s.attributes.installed_version || '?')} → ${esc(s.attributes.latest_version || '?')}</small></div><span class="nv" style="color:#FFC857">neu</span></div>`).join('');
+      /* Update-Zentrale */
+      const ups = Object.values(S()).filter((s) => s.entity_id.startsWith('update.') && (s.state === 'on' || s.attributes.in_progress) && !s.attributes.skipped_version);
+      const busy = (s) => s.attributes.in_progress !== false && s.attributes.in_progress !== undefined && s.attributes.in_progress !== null;
+      q('ud').innerHTML = ups.map((s) => {
+        const b = busy(s), pr = typeof s.attributes.in_progress === 'number' ? ' ' + s.attributes.in_progress + ' %' : '';
+        const armed = upArm.id === s.entity_id && Date.now() - upArm.t < 4000;
+        return `<div class="nrow" data-e="${esc(s.entity_id)}"><ha-icon icon="${b ? 'mdi:progress-download' : 'mdi:package-up'}"></ha-icon><div class="nn"><b>${esc(s.attributes.title || s.attributes.friendly_name || s.entity_id)}</b><small>${esc(s.attributes.installed_version || '?')} → ${esc(s.attributes.latest_version || '?')}${(num(s.attributes.supported_features) & 8) ? ' · mit Backup' : ''}</small></div>
+          <button class="ubtn ${armed ? 'arm' : ''}" data-up="${esc(s.entity_id)}" ${b ? 'disabled' : ''}>${b ? 'läuft …' + pr : armed ? 'Sicher?' : 'Installieren'}</button></div>`;
+      }).join('') + (ups.filter((s) => !busy(s)).length > 1 ? `<div style="display:flex;margin-top:8px"><button class="ubtn all ${upArm.id === '*' && Date.now() - upArm.t < 4000 ? 'arm' : ''}" data-up="*">${upArm.id === '*' && Date.now() - upArm.t < 4000 ? 'Wirklich alle installieren?' : 'Alle installieren'}</button></div>` : '');
       q('upb').hidden = !ups.length;
       q('ups').innerHTML = ups.length ? `<span class="low">${ups.length} VERFÜGBAR</span>` : '';
+
 
       q('sh').textContent = (!reg.smAll.length ? 'Tipp: Die Integration „System Monitor“ hinzufügen und Prozessor-, Speicher- und Temperatur-Sensoren aktivieren. ' : '')
         + (!sup.host ? 'Supervisor-Daten nur mit Administrator-Konto sichtbar.' : '');
     };
-    pane.onclick = (e) => { const r = e.target.closest('[data-e]'); if (r) this._moreInfo(r.dataset.e); };
+    let upArm = { id: null, t: 0 };
+    pane.onclick = (e) => {
+      const u = e.target.closest('[data-up]');
+      if (u) {
+        e.stopPropagation();
+        if (u.disabled) return;
+        const id = u.dataset.up;
+        if (upArm.id !== id || Date.now() - upArm.t > 4000) { upArm = { id, t: Date.now() }; render(); setTimeout(render, 4100); return; }
+        upArm = { id: null, t: 0 };
+        const list = id === '*' ? Object.values(S()).filter((s) => s.entity_id.startsWith('update.') && s.state === 'on' && !s.attributes.in_progress) : [S()[id]].filter(Boolean);
+        list.forEach((s) => {
+          const data = { entity_id: s.entity_id };
+          if (num(s.attributes.supported_features) & 8) data.backup = true;
+          Promise.resolve(this._hass.callService('update', 'install', data)).catch((err) => this._trace('Update › ' + (err && err.message ? err.message : 'Fehler')));
+        });
+        this._trace('Update gestartet › ' + list.length + ' Paket' + (list.length > 1 ? 'e' : ''));
+        render();
+        return;
+      }
+      const r = e.target.closest('[data-e]'); if (r) this._moreInfo(r.dataset.e);
+    };
 
     return {
       show: async () => {
@@ -2052,21 +2608,32 @@ class AmyDashboardCard extends HTMLElement {
         const sep = day && day !== lastDay ? `<div class="day">${day}</div>` : '';
         if (day) lastDay = day;
         const tm = x.ts && !x.pending ? `<small>${pad(new Date(x.ts).getHours())}:${pad(new Date(x.ts).getMinutes())}</small>` : '';
-        return `${sep}<div class="m ${x.r}${x.pending ? ' p' : ''}">${x.r === 'a' && !x.pending ? md(x.t) : esc(x.t)}${tm}</div>`;
+        const ch = x.r === 'a' && !x.pending && x.chart ? `<div class="mchart" data-c="${esc(x.chart)}"><div class="mh"><span>Lade Verlauf …</span></div></div>` : '';
+        return `${sep}<div class="m ${x.r}${x.pending ? ' p' : ''}">${x.r === 'a' && !x.pending ? md(x.t) : esc(x.t)}${ch}${tm}</div>`;
       }).join('');
       if (near || !render.done) m.scrollTop = m.scrollHeight;
       render.done = true;
+      this._drawCharts(m).then(() => { if (near) m.scrollTop = m.scrollHeight; });
+      if (this._quickDirty && render.chipsReady) { this._quickDirty = false; drawChips(); }
     };
     this._listeners.add(render);
     render();
-    asList(t.quick || this._cfg.quick).forEach((txt) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip';
-      b.textContent = txt;
-      b.onclick = () => { this._unlockAudio(); this._ask(txt); };
-      pane.querySelector('.chips').appendChild(b);
-    });
+    /* Schnellbefehle: gelernte (häufigste) zuerst, dann die festen */
+    const drawChips = () => {
+      const box = pane.querySelector('.chips');
+      box.innerHTML = '';
+      const fixed = asList(t.quick || this._cfg.quick);
+      const learned = this._cfg.learn_quick === false ? [] : this._learnedQuick().filter((x) => !fixed.some((f) => f.toLowerCase().replace(/[?.!]+$/, '') === x.toLowerCase().replace(/[?.!]+$/, ''))).slice(0, num(t.learn_count) ?? 3);
+      [...learned.map((x) => [x, true]), ...fixed.map((x) => [x, false])].slice(0, num(t.quick_max) ?? 6).forEach(([txt, l]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (l ? ' learn' : '');
+        b.textContent = txt;
+        b.onclick = () => { this._unlockAudio(); this._ask(txt); };
+        box.appendChild(b);
+      });
+    };
+    drawChips(); render.chipsReady = true;
     return { show: () => { render.done = false; render(); } };
   }
 
@@ -2119,7 +2686,9 @@ class AmyDashboardCard extends HTMLElement {
     pane.classList.add('campane');
     pane.innerHTML = `
       <div class="camL"><div class="live hui" id="lv"><div class="camtxt" id="ct"></div></div>
-      <div class="thumbs" id="th"></div></div>
+      <div class="thumbs" id="th"></div>
+      <div class="tline" id="tl" hidden><div class="tlh"><span>EREIGNISSE HEUTE</span><span id="tlc"></span></div>
+        <div class="tls" id="tls"></div><div class="tlx" id="tlx"></div><div class="tlk" id="tlk"></div><div class="tll" id="tli"></div></div></div>
       <div class="camR"><div class="hui" id="al"></div>
       <div id="door"></div>
       <div class="sub" id="lh" hidden>Heute</div><div class="log" id="log"></div></div>`;
@@ -2180,6 +2749,134 @@ class AmyDashboardCard extends HTMLElement {
       if (alarmEl && alarmEl !== true) q('al').appendChild(alarmEl);
     };
 
+    /* ---- Ereignis-Zeitleiste */
+    const EV_COL = { motion: '#34E7FF', occupancy: '#34E7FF', presence: '#9B7BFF', door: '#FFC857', opening: '#FFC857', window: '#FFC857', person: '#FF6BCB' };
+    const EV_TXT = { motion: 'Bewegung', occupancy: 'Bewegung', presence: 'Anwesenheit', door: 'Tür', opening: 'Öffnung', window: 'Fenster', person: 'Person' };
+    let tlEv = [], tlSel = -1, tlSig = '', tlBusy = false;
+    const evSources = () => {
+      const S = (this._hass && this._hass.states) || {};
+      const cfg = asList(t.events).map(ent);
+      if (cfg.length) return cfg.map((c) => ({ ...c, kind: (S[c.entity] && S[c.entity].attributes.device_class) || 'motion' }));
+      const out = [];
+      if (door) out.push({ entity: door.entity, kind: 'door', name: door.name });
+      Object.values(S).forEach((st) => {
+        if (!st.entity_id.startsWith('binary_sensor.') || out.some((o) => o.entity === st.entity_id)) return;
+        const dc = st.attributes.device_class;
+        const person = /person|personen|human/i.test(st.entity_id);
+        if (!(dc in EV_COL) && !person) return;
+        if (dc === 'window' || dc === 'opening') return;
+        out.push({ entity: st.entity_id, kind: person ? 'person' : dc });
+      });
+      return out.slice(0, t.events_limit || 16);
+    };
+    const camFor = (src) => {
+      if (src.camera) return src.camera;
+      const cams = camIds().map((c) => c.entity);
+      const toks = src.entity.split('.')[1].split('_').filter((x) => x.length >= 3 && !/^(motion|bewegung|sensor|detection|erkannt|person|door|tuer|tur|binary|occupancy)$/.test(x));
+      for (const tk of toks) { const c = cams.find((k) => k.includes(tk)); if (c) return c; }
+      return null;
+    };
+    const loadTimeline = async () => {
+      if (t.timeline === false || !this._hass || !this._hass.callWS || tlBusy) return;
+      const src = evSources();
+      if (!src.length) { q('tl').hidden = true; return; }
+      tlBusy = true;
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      try {
+        const res = await this._hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), entity_ids: src.map((x) => x.entity), minimal_response: true, no_attributes: true, significant_changes_only: false });
+        const ev = [];
+        src.forEach((x) => {
+          const open = x.kind === 'door' ? (door && x.entity === door.entity ? door.open_state || 'on' : 'on') : 'on';
+          const rows = asList(res && res[x.entity]);
+          let on = null;
+          rows.forEach((r) => {
+            const ts = (r.lu || r.lc || 0) * 1000 || new Date(r.last_changed || r.last_updated).getTime();
+            const st = r.s !== undefined ? r.s : r.state;
+            if (st === open && on === null) on = Math.max(ts, start.getTime());
+            else if (st !== open && on !== null) { ev.push({ ...x, a: on, b: ts }); on = null; }
+          });
+          if (on !== null) ev.push({ ...x, a: on, b: Date.now(), live: true });
+        });
+        /* nahe Ereignisse desselben Sensors zusammenfassen */
+        ev.sort((p, r) => p.entity.localeCompare(r.entity) || p.a - r.a);
+        const merged = [];
+        ev.forEach((e) => { const l = merged[merged.length - 1]; if (l && l.entity === e.entity && e.a - l.b < 90000) { l.b = Math.max(l.b, e.b); l.n = (l.n || 1) + 1; l.live = l.live || e.live; } else merged.push({ ...e }); });
+        tlEv = merged.sort((p, r) => p.a - r.a);
+        tlSel = -1;
+        drawTimeline();
+      } catch (e) { q('tl').hidden = true; }
+      tlBusy = false;
+    };
+    /* Zeitachse: von Mitternacht bis jetzt (mind. 3 Std.), damit frühe Ereignisse nicht gestaucht werden */
+    let tlAll = false;
+    const axis = () => {
+      const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      const t0 = d0.getTime(), hNow = (Date.now() - t0) / 3600000;
+      const hEnd = t.timeline_full ? 24 : Math.min(24, Math.max(3, Math.ceil(hNow + 0.25)));
+      return { t0, span: hEnd * 3600000, hEnd };
+    };
+    const evName = (e) => { const st = this._hass.states[e.entity]; return e.name || (st && st.attributes.friendly_name) || e.entity; };
+    const drawTimeline = () => {
+      const tl = q('tl');
+      tl.hidden = false;
+      const { t0, span, hEnd } = axis();
+      const pct = (x) => Math.max(0, Math.min(100, ((x - t0) / span) * 100));
+      /* eine Spur pro Art: Bewegung, Anwesenheit, Tür … – lange Anwesenheit verdeckt nichts mehr */
+      const kinds = [...new Set(tlEv.map((e) => e.kind))].sort((a, b) => ['person', 'motion', 'occupancy', 'door', 'opening', 'presence'].indexOf(a) - ['person', 'motion', 'occupancy', 'door', 'opening', 'presence'].indexOf(b));
+      const LH = 12, H = Math.max(1, kinds.length) * LH + 4;
+      const stepH = hEnd <= 4 ? 1 : hEnd <= 8 ? 2 : hEnd <= 12 ? 3 : 6;
+      const ticks = []; for (let h = 0; h <= hEnd; h += stepH) ticks.push(h);
+      const tls = q('tls');
+      tls.style.height = H + 'px';
+      tls.innerHTML = ticks.slice(1, -1).map((h) => `<div class="hr" style="left:${(h / hEnd) * 100}%"></div>`).join('')
+        + kinds.slice(1).map((k, j) => `<div class="ln" style="top:${2 + (j + 1) * LH - 1}px"></div>`).join('')
+        + tlEv.map((e, i) => { const ln = kinds.indexOf(e.kind), col = EV_COL[e.kind] || '#34E7FF';
+          return `<i data-k="${i}" class="${i === tlSel ? 'sel' : ''}" style="top:${3 + ln * LH}px;height:${LH - 3}px;left:${pct(e.a).toFixed(3)}%;width:${Math.max(0, pct(e.b) - pct(e.a)).toFixed(3)}%;background:${col};box-shadow:0 0 6px ${col}"></i>`; }).join('')
+        + `<div class="now" style="left:${pct(Date.now())}%"></div>`;
+      q('tlx').innerHTML = ticks.map((h) => `<span style="left:${Math.min(97, Math.max(3, (h / hEnd) * 100))}%">${h === 24 ? 24 : pad(h)}${hEnd <= 8 ? ':00' : ''}</span>`).join('');
+      q('tlc').textContent = tlEv.length ? tlEv.length + ' EREIGNISSE' : 'RUHIG';
+      q('tlk').innerHTML = kinds.map((k) => `<span><i style="background:${EV_COL[k] || '#34E7FF'}"></i>${EV_TXT[k] || k}</span>`).join('');
+      /* Liste: neueste zuerst, antippbar, mit Kamera-Knopf */
+      const order = tlEv.map((e, i) => i).sort((x, y) => tlEv[y].a - tlEv[x].a);
+      const lim = tlAll ? order.length : num(t.events_list) ?? 5;
+      q('tli').innerHTML = !order.length ? '<div class="er"><small>Heute noch keine Ereignisse</small></div>' : order.slice(0, lim).map((i) => {
+        const e = tlEv[i], a = new Date(e.a), dur = Math.round((e.b - e.a) / 60000), cam = camFor(e);
+        return `<div class="er ${i === tlSel ? 'sel' : ''}" data-k="${i}"><i style="background:${EV_COL[e.kind] || '#34E7FF'}"></i><time>${pad(a.getHours())}:${pad(a.getMinutes())}</time><span>${esc(evName(e))}</span><small>${e.live ? 'läuft' : dur < 1 ? 'kurz' : dur + ' Min'}${e.n > 1 ? ' · ' + e.n + '×' : ''}</small>${cam ? `<button data-cam="${esc(cam)}">Kamera</button>` : ''}</div>`;
+      }).join('') + (order.length > lim || tlAll ? `<button class="more" data-all="1">${tlAll ? 'Weniger anzeigen' : 'Alle ' + order.length + ' anzeigen'}</button>` : '');
+    };
+    const showEv = (i) => {
+      if (!tlEv[i]) return;
+      tlSel = i;
+      const order = tlEv.map((e, k) => k).sort((x, y) => tlEv[y].a - tlEv[x].a);
+      if (order.indexOf(i) >= (num(t.events_list) ?? 5)) tlAll = true;
+      drawTimeline();
+      const row = q('tli').querySelector(`.er[data-k="${i}"]`);
+      if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    q('tls').addEventListener('click', (ev) => {
+      const m = ev.target.closest('[data-k]');
+      if (m) return showEv(Number(m.dataset.k));
+      /* sonst: nächstes Ereignis in der angetippten Spur */
+      const r = q('tls').getBoundingClientRect(), { t0, span } = axis();
+      const tt = t0 + ((ev.clientX - r.left) / r.width) * span;
+      const kinds = [...new Set(tlEv.map((e) => e.kind))].sort((a, b) => ['person', 'motion', 'occupancy', 'door', 'opening', 'presence'].indexOf(a) - ['person', 'motion', 'occupancy', 'door', 'opening', 'presence'].indexOf(b));
+      const ln = kinds[Math.max(0, Math.min(kinds.length - 1, Math.floor((ev.clientY - r.top - 2) / 12)))];
+      let best = -1, bd = span / 12;
+      tlEv.forEach((e, i) => { if (e.kind !== ln) return; const d = tt < e.a ? e.a - tt : tt > e.b ? tt - e.b : 0; if (d < bd) { bd = d; best = i; } });
+      if (best >= 0) showEv(best);
+    });
+    q('tli').addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-cam]');
+      if (b) {
+        const k = camIds().findIndex((c) => c.entity === b.dataset.cam);
+        if (k >= 0) { cur = k; drawThumbs(); mountLive(); const lv = q('lv'); if (lv && lv.scrollIntoView) lv.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+        return;
+      }
+      if (ev.target.closest('[data-all]')) { tlAll = !tlAll; drawTimeline(); return; }
+      const r = ev.target.closest('.er[data-k]');
+      if (r) { tlSel = Number(r.dataset.k); drawTimeline(); }
+    });
+
     const stateText = (e) => {
       if (e.message) return e.message;
       if (door && e.entity_id === door.entity) return e.state === (door.open_state || 'on') ? 'geöffnet' : 'geschlossen';
@@ -2207,8 +2904,8 @@ class AmyDashboardCard extends HTMLElement {
         mountAlarm();
         clearInterval(thumbTimer); clearInterval(logTimer);
         thumbTimer = setInterval(() => drawThumbs(true), (t.interval || 10) * 1000);
-        loadLog();
-        logTimer = setInterval(loadLog, 60000);
+        loadLog(); loadTimeline();
+        logTimer = setInterval(() => { loadLog(); loadTimeline(); }, 60000);
       },
       hide: () => {
         clearInterval(thumbTimer); clearInterval(logTimer);
@@ -2219,6 +2916,10 @@ class AmyDashboardCard extends HTMLElement {
         drawThumbs();
         if (!live) mountLive();
         mountAlarm();
+        if (t.timeline !== false) {
+          const ns = evSources().map((x) => { const st = this._hass.states[x.entity]; return st ? st.last_changed : ''; }).join('|');
+          if (ns !== tlSig) { const had = tlSig; tlSig = ns; if (had) loadTimeline(); }
+        }
         if (!door) { q('door').innerHTML = ''; return; }
         const st = this._hass.states[door.entity];
         const open = !!st && st.state === (door.open_state || 'on');
@@ -2237,13 +2938,23 @@ class AmyDashboardCard extends HTMLElement {
     const wexcl = asList(t.wifi_exclude).map((s) => String(s).toLowerCase());
     let zha = null, zErr = '', reg = null, zTimer = null, ro = null;
     pane.innerHTML = `
+      <div class="nseg" id="seg"><button data-v="rb">RADAR</button><button data-v="zb">ZIGBEE</button><button data-v="wb">WLAN</button><button data-v="bb">BLUETOOTH</button></div>
+      <div class="box" id="rb"><div class="bh"><span>FUNKRADAR</span><span id="rs"></span></div>
+        <div class="rmap"><canvas id="rc"></canvas></div>
+        <div class="zleg"><span><i style="background:#9B7BFF"></i>Zigbee-Router</span><span><i style="background:#7CFFB2"></i>Zigbee-Gerät</span><span><i class="rkind d" style="background:#34E7FF;border-radius:1px"></i>WLAN</span><span><i style="background:#FF6B6B"></i>offline</span></div>
+        <div class="rinfo" id="ri"><small>Gerät antippen für Details · je weiter außen, desto schwächer</small></div></div>
       <div class="box" id="zb"><div class="bh"><span>ZIGBEE-NETZ</span><span id="zs"></span></div>
         <div class="zmap"><canvas id="zc"></canvas></div>
         <div class="zleg"><span><i style="background:#34E7FF"></i>Koordinator</span><span><i style="background:#9B7BFF"></i>Router</span><span><i style="background:#7CFFB2"></i>Endgerät</span><span><i style="background:#FF6B6B"></i>offline</span></div></div>
-      <div class="box" id="zlb"><div class="bh"><span>ZIGBEE-GERÄTE</span><span id="zo"></span></div><div id="zl"></div></div>
       <div class="box" id="wb"><div class="bh"><span>WLAN-NETZ</span><span id="ws"></span></div>
         <div class="zmap"><canvas id="wc"></canvas></div>
         <div class="zleg"><span><i style="background:#34E7FF"></i>sehr gut</span><span><i style="background:#7CFFB2"></i>gut</span><span><i style="background:#FFC857"></i>schwach</span><span><i style="background:#FF6B6B"></i>kritisch/offline</span><span><i style="background:#7FA9B8"></i>ohne Messwert</span></div></div>
+      <div class="box" id="bb"><div class="bh"><span>BLUETOOTH-RADAR</span><span id="bs"></span></div>
+        <div class="rmap"><canvas id="bc"></canvas></div>
+        <div class="zleg"><span><i style="background:#34E7FF"></i>sehr gut</span><span><i style="background:#7CFFB2"></i>gut</span><span><i style="background:#FFC857"></i>schwach</span><span><i style="background:#FF6B6B"></i>kritisch</span><span><i style="background:#5E7380"></i>abwesend</span></div>
+        <div class="rinfo" id="bi"><small>Gerät antippen für Details · Abstand zum nächsten Empfänger</small></div></div>
+      <div class="box" id="blb" hidden><div class="bh"><span>ANWESENHEIT · BLUETOOTH</span><span id="bo"></span></div><div id="bl"></div></div>
+      <div class="box" id="zlb"><div class="bh"><span>ZIGBEE-GERÄTE</span><span id="zo"></span></div><div id="zl"></div></div>
       <div class="box" id="wlb"><div class="bh"><span>WLAN- & NETZWERKGERÄTE</span><span id="wo"></span></div><div id="wl"></div></div>
       <div class="box" id="db"><div class="bh"><span>ÜBERWACHT</span><span id="do"></span></div><div class="devs" id="d"></div></div>`;
     const q = (id) => pane.querySelector('#' + id);
@@ -2251,6 +2962,142 @@ class AmyDashboardCard extends HTMLElement {
     if (t.zigbee === false) { q('zb').hidden = true; q('zlb').hidden = true; }
     if (t.wifi === false) { q('wb').hidden = true; q('wlb').hidden = true; }
     const zView = new MeshView(q('zc'), { rings: [0.5, 0.92] });
+    const rView = new RadarView(q('rc'));
+    /* ---- Bluetooth-Radar (Bermuda / iBeacon): Abstand, Signal, Anwesenheit */
+    const dMap = (m) => 0.12 + 0.8 * Math.min(1, Math.log(1 + m) / Math.log(16));
+    const bView = new RadarView(q('bc'), { margin: 26, rings: [[dMap(1), '1 m'], [dMap(3), '3 m'], [dMap(8), '8 m'], [0.97, 'ABWESEND']] });
+    let bleReg = null;
+    const sigCol = (rssi, dist) => {
+      if (rssi !== null) return rssi >= -65 ? '#34E7FF' : rssi >= -78 ? '#7CFFB2' : rssi >= -88 ? '#FFC857' : '#FF6B6B';
+      if (dist !== null) return dist <= 2 ? '#34E7FF' : dist <= 5 ? '#7CFFB2' : dist <= 9 ? '#FFC857' : '#FF6B6B';
+      return '#7FA9B8';
+    };
+    const bleDevices = () => {
+      const S = this._hass.states, out = [];
+      const groups = new Map();
+      if (bleReg) {
+        bleReg.forEach((e) => {
+          if (!S[e.entity_id] || e.disabled_by) return;
+          const key = e.device_id || e.entity_id.replace(/^[^.]+\./, '').replace(/_(distance|area|signal_strength|estimated_distance|source|nearest_scanner|bermuda_tracker|rssi).*$/, '');
+          if (!groups.has(key)) groups.set(key, { src: e.platform === 'bermuda' ? 'Bermuda' : 'iBeacon', ents: [] });
+          groups.get(key).ents.push(S[e.entity_id]);
+        });
+      } else {
+        Object.values(S).forEach((st) => {
+          const id = st.entity_id;
+          const m = id.match(/^(sensor|device_tracker)\.(.+?)_(bermuda_tracker|distance|area|estimated_distance|signal_strength|source|nearest_rssi|rssi|nearest_scanner)$/);
+          if (!m) return;
+          if (!/bermuda|ibeacon/i.test(id) && !Object.keys(S).some((k) => k.startsWith('device_tracker.' + m[2]) && /bermuda/.test(k)) && !/estimated_distance|signal_strength/.test(id)) return;
+          if (!groups.has(m[2])) groups.set(m[2], { src: /estimated_distance|signal_strength|_source$/.test(id) ? 'iBeacon' : 'Bermuda', ents: [] });
+          groups.get(m[2]).ents.push(st);
+        });
+      }
+      const inc = asList(t.ble_entities), exc = asList(t.ble_exclude).map((x) => String(x).toLowerCase());
+      groups.forEach((g, key) => {
+        const E = g.ents, tx = (s) => (s.entity_id + ' ' + (s.attributes.friendly_name || '')).toLowerCase();
+        const dist = E.find((s) => s.entity_id.startsWith('sensor.') && (s.attributes.device_class === 'distance' || /^(m|cm|ft)$/i.test(s.attributes.unit_of_measurement || '')) && !/_to_|unfiltered|ungefiltert/.test(tx(s)));
+        const rssi = E.find((s) => s.entity_id.startsWith('sensor.') && (s.attributes.device_class === 'signal_strength' || /dbm/i.test(s.attributes.unit_of_measurement || '')) && !/_to_/.test(tx(s)));
+        const area = E.find((s) => s.entity_id.startsWith('sensor.') && /_area$|bereich|raum/.test(s.entity_id) && !/last_seen|zuletzt/.test(tx(s)));
+        const scan = E.find((s) => s.entity_id.startsWith('sensor.') && (/_source$|scanner/.test(s.entity_id) || /scanner|empfänger|quelle/.test(tx(s))));
+        const trk = E.find((s) => s.entity_id.startsWith('device_tracker.'));
+        if (!dist && !rssi && !trk) return;
+        const any = trk || dist || rssi;
+        const nm = cleanName((any.attributes.friendly_name || key).replace(/\s*(bermuda tracker|distance|abstand|estimated distance|signal strength|signalstärke)\s*$/i, ''));
+        if (exc.some((x) => nm.toLowerCase().includes(x) || E.some((s) => s.entity_id.toLowerCase().includes(x)))) return;
+        if (inc.length && !E.some((s) => inc.includes(s.entity_id))) return;
+        let d = dist && !BAD(dist) ? num(dist.state) : null;
+        if (d !== null && /cm/i.test(dist.attributes.unit_of_measurement || '')) d /= 100;
+        if (d !== null && /ft/i.test(dist.attributes.unit_of_measurement || '')) d *= 0.3048;
+        const r = rssi && !BAD(rssi) ? num(rssi.state) : null;
+        const home = trk ? /^(home|zuhause|on)$/i.test(trk.state) || (!!area && !BAD(area) && !/not_home|away|unknown/.test(area.state)) : (d !== null || r !== null);
+        const where = (area && !BAD(area) && !/^(unknown|not_home)$/.test(area.state) ? de(area.state) : null) || (scan && !BAD(scan) ? cleanName(de(scan.state)) : null) || (trk && !/^(home|not_home)$/.test(trk.state) ? de(trk.state) : null);
+        const lastTs = Math.max(...E.map((s) => new Date(s.last_updated || s.last_changed).getTime()).filter((x) => !Number.isNaN(x)));
+        out.push({ key, src: g.src, name: nm, dist: d, rssi: r, home, where, last: lastTs, ent: (trk || dist || rssi).entity_id });
+      });
+      return out.sort((a, b) => (b.home - a.home) || ((a.dist ?? 99) - (b.dist ?? 99)));
+    };
+    const renderB = () => {
+      if (t.ble === false || !this._hass) return;
+      const list = bleDevices();
+      /* Bereiche als Sektoren: Raum bzw. Empfänger */
+      const areas = [...new Set(list.filter((x) => x.home).map((x) => x.where || 'Haus'))];
+      const span = 6.2832 / Math.max(1, areas.length);
+      bView.sectors = areas.length > 1 ? areas.map((a, i) => ({ label: a, a0: -1.5708 + i * span, a1: -1.5708 + (i + 1) * span })) : [];
+      const cnt = {};
+      const bl = list.map((x) => {
+        const ai = Math.max(0, areas.indexOf(x.where || 'Haus'));
+        const inA = list.filter((y) => y.home && (y.where || 'Haus') === (x.where || 'Haus'));
+        const k = (cnt[ai] = (cnt[ai] || 0) + 1);
+        const a = x.home ? (areas.length > 1 ? -1.5708 + ai * span + span * (k / (inA.length + 1)) : hashA(x.key)) : hashA(x.key);
+        const r = !x.home ? 0.97 : x.dist !== null ? dMap(x.dist) : x.rssi !== null ? dMap(Math.pow(10, (-59 - x.rssi) / 25)) : 0.8;
+        const col = x.home ? sigCol(x.rssi, x.dist) : '#5E7380';
+        return { id: x.key, a, r, ok: x.home, kind: 'b', col, name: x.name, always: x.home, warn: false, x };
+      });
+      bView.set(bl);
+      const home = list.filter((x) => x.home).length;
+      q('bs').innerHTML = list.length ? `${home} DA · ${list.length - home} WEG` : '';
+      if (!list.length) { q('bi').innerHTML = '<small>Keine Bermuda- oder iBeacon-Geräte gefunden. Bermuda (HACS) oder die iBeacon-Integration einrichten.</small>'; q('blb').hidden = true; return; }
+      q('blb').hidden = view !== 'bb';
+      q('bo').innerHTML = home ? `<span class="ok">${home} ANWESEND</span>` : '<span class="low">NIEMAND DA</span>';
+      q('bl').innerHTML = list.map((x) => {
+        const col = x.home ? sigCol(x.rssi, x.dist) : '#5E7380';
+        const q2 = x.rssi !== null ? Math.max(0, Math.min(100, (x.rssi + 100) * 2.2)) : x.dist !== null ? Math.max(0, 100 - x.dist * 9) : 0;
+        const val = !x.home ? 'abwesend' : x.dist !== null ? (x.dist < 10 ? x.dist.toFixed(1).replace('.', ',') : Math.round(x.dist)) + ' m' : x.rssi !== null ? Math.round(x.rssi) + ' dBm' : 'da';
+        const sub = [x.home ? x.where : null, x.rssi !== null && x.dist !== null ? Math.round(x.rssi) + ' dBm' : null, x.src, ago(new Date(x.last))].filter(Boolean).join(' · ');
+        return `<div class="nrow" data-e="${esc(x.ent)}"><ha-icon icon="${x.home ? 'mdi:bluetooth-audio' : 'mdi:bluetooth-off'}" style="color:${col}"></ha-icon><div class="nn"><b>${esc(x.name)}</b><small>${esc(sub)}</small></div><span class="nv" style="color:${col}">${esc(val)}</span><div class="bar"><i style="width:${q2.toFixed(0)}%;background:${col}"></i></div></div>`;
+      }).join('');
+    };
+    q('bc').addEventListener('click', (e) => {
+      const r = q('bc').getBoundingClientRect();
+      const b = bView.hit(e.clientX - r.left, e.clientY - r.top);
+      const bi = q('bi');
+      if (!b) { bView.sel = null; bi.innerHTML = '<small>Gerät antippen für Details · Abstand zum nächsten Empfänger</small>'; return; }
+      if (bView.sel === b.id) { this._moreInfo(b.x.ent); return; }
+      bView.sel = b.id;
+      const x = b.x;
+      bi.innerHTML = `<span><b>${esc(x.name)}</b> <small>· ${esc([x.home ? x.where || 'zuhause' : 'abwesend', x.src].join(' · '))}</small></span><span style="color:${b.col}">${x.dist !== null ? x.dist.toFixed(1).replace('.', ',') + ' m' : ''}${x.rssi !== null ? ' · ' + Math.round(x.rssi) + ' dBm' : ''}</span>`;
+    });
+    /* Ansicht umschalten: Radar, Zigbee-Netz oder WLAN-Netz – nur eine Karte sichtbar */
+    const views = ['rb', 'zb', 'wb', 'bb'].filter((v) => !(v === 'rb' && t.radar === false) && !(v === 'zb' && t.zigbee === false) && !(v === 'wb' && t.wifi === false) && !(v === 'bb' && t.ble === false));
+    let view = views[0];
+    try { const sv = localStorage.getItem('amy_netview'); if (views.includes(sv)) view = sv; } catch (e) { /* egal */ }
+    const setView = (v) => {
+      view = v;
+      ['rb', 'zb', 'wb', 'bb'].forEach((k) => { q(k).hidden = k !== v; });
+      if (q('blb')) q('blb').hidden = v !== 'bb' || !q('bl').innerHTML;
+      q('seg').querySelectorAll('button').forEach((b) => { b.hidden = !views.includes(b.dataset.v); b.classList.toggle('act', b.dataset.v === v); });
+      try { localStorage.setItem('amy_netview', v); } catch (e) { /* egal */ }
+      requestAnimationFrame(() => { zView.resize(); wView.resize(); rView.resize(); bView.resize(); });
+    };
+    if (views.length < 2) q('seg').hidden = true;
+    q('seg').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+    setView(view);
+    const hashA = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 3600) / 3600 * 6.2832; };
+    const renderR = () => {
+      if (t.radar === false || !this._hass) return;
+      const bl = [];
+      (zha || []).filter((d) => d.device_type !== 'Coordinator').forEach((d) => {
+        const ok = zOk(d), l = num(d.lqi);
+        const r = !ok ? 0.97 : l === null ? 0.8 : 0.18 + (1 - Math.min(255, l) / 255) * 0.78;
+        bl.push({ id: 'z' + d.ieee, a: hashA(d.ieee), r, ok, kind: d.device_type === 'Router' ? 'r' : 'z', col: !ok ? '#FF6B6B' : d.device_type === 'Router' ? '#9B7BFF' : '#7CFFB2', name: zName(d), val: ok ? (l === null ? 'online' : 'LQI ' + l) : 'offline', type: 'Zigbee', warn: !ok || (l !== null && l < 80), dev: d.device_reg_id });
+      });
+      if (t.wifi !== false) wifiList().forEach((x) => {
+        const r = !x.ok ? 0.97 : x.v === null ? 0.8 : Math.max(0.18, Math.min(0.95, 0.18 + ((-x.v - 40) / 50) * 0.77));
+        bl.push({ id: 'w' + x.key, a: hashA(x.key), r, ok: x.ok, kind: 'w', col: !x.ok ? '#FF6B6B' : '#34E7FF', name: x.name, val: !x.ok ? 'offline' : x.v === null ? 'online' : (x.label || Math.round(x.v) + ' dBm'), type: 'WLAN', warn: !x.ok || (x.v !== null && x.v < -75), dev: x.dev, ent: x.ent });
+      });
+      rView.set(bl);
+      const off = bl.filter((b) => !b.ok).length, weak = bl.filter((b) => b.ok && b.warn).length;
+      q('rs').innerHTML = `${bl.length}` + (off ? ` · <span class="low">${off} OFF</span>` : '') + (weak ? ` · <span style="color:#FFC857">${weak} SCHWACH</span>` : '');
+    };
+    q('rc').addEventListener('click', (e) => {
+      const r = q('rc').getBoundingClientRect();
+      const b = rView.hit(e.clientX - r.left, e.clientY - r.top);
+      const ri = q('ri');
+      if (!b) { rView.sel = null; ri.innerHTML = '<small>Gerät antippen für Details · je weiter außen, desto schwächer</small>'; return; }
+      if (rView.sel === b.id && (b.dev || b.ent)) { if (b.dev) navigate('/config/devices/device/' + b.dev); else this._moreInfo(b.ent); return; }
+      rView.sel = b.id;
+      ri.innerHTML = `<span><b>${esc(b.name)}</b> <small>· ${b.type}</small></span><span style="color:${b.col}">${esc(b.val)}</span>`;
+    });
     const wView = new MeshView(q('wc'), { rings: [0.35, 0.6, 0.95], sweep: true });
 
     const navigate = (path) => { history.pushState(null, '', path); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
@@ -2397,6 +3244,15 @@ class AmyDashboardCard extends HTMLElement {
         catch (e) { zha = null; zErr = 'Kein ZHA gefunden (' + (e && e.message ? e.message : 'Fehler') + ').'; }
         renderZ();
       }
+      renderR();
+      if (t.ble !== false) {
+        try {
+          const all = await this._hass.callWS({ type: 'config/entity_registry/list' });
+          bleReg = asList(all).filter((e) => e.platform === 'bermuda' || e.platform === 'ibeacon');
+          if (!bleReg.length) bleReg = null;
+        } catch (e) { bleReg = null; }
+        renderB();
+      }
       if (t.wifi !== false) {
         try {
           const [devs, ents] = await Promise.all([
@@ -2409,17 +3265,18 @@ class AmyDashboardCard extends HTMLElement {
         } catch (e) { reg = null; }
         renderW();
       }
+      renderR();
     };
 
     return {
       show: () => {
         load();
         clearInterval(zTimer); zTimer = setInterval(load, 60000);
-        zView.start(); wView.start();
-        if (window.ResizeObserver && !ro) { ro = new ResizeObserver(() => { zView.resize(); wView.resize(); }); ro.observe(q('zc')); ro.observe(q('wc')); }
+        zView.start(); wView.start(); if (t.radar !== false) rView.start(); if (t.ble !== false) bView.start();
+        if (window.ResizeObserver && !ro) { ro = new ResizeObserver(() => { zView.resize(); wView.resize(); rView.resize(); bView.resize(); }); ro.observe(q('zc')); ro.observe(q('wc')); ro.observe(q('rc')); ro.observe(q('bc')); }
       },
-      hide: () => { clearInterval(zTimer); zView.stop(); wView.stop(); if (ro) { ro.disconnect(); ro = null; } },
-      update: () => { renderW(); renderD(); },
+      hide: () => { clearInterval(zTimer); zView.stop(); wView.stop(); rView.stop(); bView.stop(); if (ro) { ro.disconnect(); ro = null; } },
+      update: () => { renderW(); renderD(); renderB(); },
     };
   }
 
@@ -2709,6 +3566,7 @@ const EDITOR_SCHEMA = [
   { name: 'title', selector: { text: {} } },
   { name: 'subtitle', selector: { text: {} } },
   { name: 'fullscreen', selector: { boolean: {} } },
+  { name: 'background', selector: { select: { mode: 'dropdown', options: [{ value: 'black', label: 'Schwarz' }, { value: 'gradient', label: 'Farbverlauf' }] } } },
   { name: 'layout', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: 'Automatisch (ab 900 px Tablet)' }, { value: 'tablet', label: 'Immer Tablet' }, { value: 'phone', label: 'Immer Handy' }] } } },
   { name: 'tabs', selector: { select: { multiple: true, reorder: true, options: Object.entries(TAB_DEFS).map(([v, d]) => ({ value: v, label: d.name })) } } },
   { name: 'default_tab', selector: { select: { mode: 'dropdown', options: Object.entries(TAB_DEFS).map(([v, d]) => ({ value: v, label: d.name })) } } },
@@ -2777,7 +3635,7 @@ const EDITOR_SCHEMA = [
 const EDITOR_LABELS = {
   calendars: 'Kalender (leer = alle)', waste: 'Müll-Kalender (leer = automatisch erkennen)',
   thermostats: 'Thermostate (leer = alle)', sensors: 'Temperatur-/Feuchte-Sensoren (leer = automatisch)', outdoor: 'Außentemperatur (leer = Wetter)',
-  title: 'Titel', subtitle: 'Untertitel', fullscreen: 'Vollbild (für Panel-Ansicht)', layout: 'Ansicht', tabs: 'Bereiche und Reihenfolge', default_tab: 'Startbereich',
+  title: 'Titel', subtitle: 'Untertitel', fullscreen: 'Vollbild (für Panel-Ansicht)', background: 'Hintergrund', layout: 'Ansicht', tabs: 'Bereiche und Reihenfolge', default_tab: 'Startbereich',
   pipeline_id: 'Assistent (Agent + Stimme)', speak_on: 'Sprachausgabe auf', speaker: 'Lautsprecher (nur bei Lautsprecher/Beides)', mic_button: 'Großer Mikrofon-Knopf', clean_replies: 'Antworten glätten (ohne Emojis/Listen)', style_hint: 'Stilhinweis an Fragen (locker, kurz)',
   max: 'Max. Geräte-Neuronen', min_neurons: 'Mindestzahl Neuronen (Dichte)', domains: 'Gerätetypen im Gehirn', zoom: 'Größe', show_info: 'Infofelder anzeigen', show_input: 'Eingabefeld anzeigen',
   info: 'Infofelder', info_entities: 'Eigene Infofelder (Entitäten)',
@@ -2794,7 +3652,7 @@ class AmyDashboardCardEditor extends HTMLElement {
     d.tabs = asList(c.tabs).map((t) => (typeof t === 'string' ? t : t.type));
     const info = asList(c.info);
     d.info = info.filter((i) => typeof i === 'string' || !i.entity).map((i) => (typeof i === 'string' ? i : i.type));
-    d.info_entities = [...asList(c.info_entities), ...info.filter((i) => typeof i === 'object' && i.entity).map((i) => i.entity)];
+    d.info_entities = [...asList(c.info_entities).map((x) => (typeof x === 'string' ? x : x.entity)), ...info.filter((i) => typeof i === 'object' && i.entity).map((i) => i.entity)];
     if (!c.info) delete d.info;
     if (!d.info_entities.length) delete d.info_entities;
     ['cameras', 'net', 'energy', 'timer', 'brain', 'house'].forEach((k) => {
@@ -2821,6 +3679,12 @@ class AmyDashboardCardEditor extends HTMLElement {
       out[k] = { ...out[k], [sub]: asList(out[k][sub]).map((e) => byId.get(e) || e) };
     };
     keep('cameras', 'cameras'); keep('net', 'devices'); keep('energy', 'entities');
+    /* Infofelder: Namen, Attribute und Aktionen aus YAML erhalten */
+    const oInfo = asList(old.info).filter((x) => typeof x === 'object');
+    const byType = new Map(oInfo.filter((x) => !x.entity).map((x) => [x.type, x]));
+    const byEnt = new Map([...oInfo, ...asList(old.info_entities)].filter((x) => typeof x === 'object' && x.entity).map((x) => [x.entity, x]));
+    if (out.info) out.info = asList(out.info).map((t) => byType.get(t) || t);
+    if (out.info_entities) out.info_entities = asList(out.info_entities).map((e) => { const o = byEnt.get(e); if (!o) return e; const { type, ...r } = o; return r; });
     if (old.cameras && typeof old.cameras.door === 'object' && out.cameras && out.cameras.door === old.cameras.door.entity) out.cameras.door = old.cameras.door;
     if (old.energy && old.energy.pins && out.energy) out.energy.pins = old.energy.pins;
     if (old.house && old.house.items && out.house) out.house.items = old.house.items;

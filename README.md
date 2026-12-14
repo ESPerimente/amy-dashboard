@@ -23,17 +23,20 @@ Du sprichst per Text oder Stimme mit ihm. Kameras, Netzwerk, Energie, Server, Kl
 
 | | |
 |---|---|
-| 🧠 **3D-Gehirn** | Jedes Gerät ist ein Neuron. Schaltet etwas im Haus, feuert es live. Du kannst das Gehirn drehen, danach richtet es sich von selbst wieder aus. |
+| 🧠 **3D-Gehirn** | Jedes Gerät ist ein Neuron. Schaltet etwas im Haus, feuert es live – mit Lichtstrahl und Namensschild. Du kannst das Gehirn drehen, danach richtet es sich von selbst wieder aus. |
+| ▶️ **Was gerade läuft** | Eine Leiste auf der Startseite zeigt laufende Geräte im Wechsel: Kodi mit Cover und Restzeit, Waschmaschine (z. B. WashData), Airfryer, Konvektor mit Timer, Spülmaschine. Nur sichtbar, wenn wirklich etwas läuft; per Wischen durchblättern. |
+| 💭 **Gedankenspur** | Eine Zeile in der Statusleiste zeigt, was A.M.Y. gerade denkt und schaltet. |
 | 🗣️ **Assist** | Fragen per Text oder Stimme über **deine** Assist-Pipeline. Agent und Stimme sind genau so, wie du sie in Home Assistant eingestellt hast. Die Antwort klingt direkt auf dem Gerät, von dem du sprichst. |
-| 💬 **Chat** | Gesamter Verlauf mit Formatierung. Er bleibt gespeichert und ist auf allen Geräten gleich. |
+| 💬 **Chat** | Gesamter Verlauf mit Formatierung, auf allen Geräten gleich. Häufige Fragen werden zu Schnellknöpfen, Fragen nach Temperatur, Feuchte oder Strom bekommen ein 24-Stunden-Diagramm. |
 | 🧩 **Neural Core** | Ein Tipp zeigt alle Gerätetypen, gerade aktive Geräte und alles, was nicht erreichbar ist. |
 | 💡 **Licht** | Alle Lampen mit Dimmer, alle Szenen, alles aus mit einem Tipp. |
 | 🌡️ **Klima** | Thermostate mit +/− und Modi. Temperatur und Luftfeuchte pro Raum, mit Warnung bei Schimmelgefahr. |
 | 📅 **Kalender & Müll** | Termine aller Kalender, Wochenübersicht, Termine direkt anlegen. Jede Mülltonne mit Countdown und einer Erinnerung am Vorabend. |
-| 📹 **Kameras** | Live-Bild, Vorschaubilder, Alarmanlage und Haustür-Status. |
-| 📡 **Netzwerk** | Animierte Zigbee-Netzkarte (ZHA) und WLAN-Karte mit dem Signal jedes Geräts. |
+| 📹 **Kameras** | Live-Bild, Vorschaubilder, Alarmanlage, Haustür-Status und eine Ereignis-Zeitleiste des Tages (Bewegung, Tür, Anwesenheit) mit Sprung zur passenden Kamera. |
+| 📡 **Netzwerk** | Funkradar mit allen Zigbee- und WLAN-Geräten, animierte Zigbee-Netzkarte (ZHA) und WLAN-Karte. |
+| 🔵 **Bluetooth-Radar** | Anwesenheit über **Bermuda** oder **iBeacon**: Raum, Abstand, Signalstärke (dBm) und wer gerade zuhause ist. |
 | ⚡ **Energie** | Verbrauch live, Hochrechnung pro Tag, Kosten und Batteriegeräte. |
-| 🖥️ **Server** | CPU, RAM, Speicher, Temperatur, Verlauf, NAS, Backups, Add-ons, Updates und der Zigbee-Koordinator. |
+| 🖥️ **Server** | CPU, RAM, Speicher, Temperatur, Verlauf, NAS, Backups, Add-ons, Zigbee-Koordinator und eine Update-Zentrale zum Installieren per Knopf (auf Wunsch mit Backup). |
 | 📱 **Tablet-Ansicht** | Drehst du das Handy, wechselt A.M.Y. automatisch ins Querformat-Layout. |
 | 🎛️ **Visueller Editor** | Alles lässt sich anpassen, ganz ohne YAML. |
 | 🔒 **Lokal** | Keine Cloud, kein Tracking, keine externen Abhängigkeiten. |
@@ -58,6 +61,7 @@ Du sprichst per Text oder Stimme mit ihm. Kameras, Netzwerk, Energie, Server, Kl
 <tr>
 <td align="center"><img src="images/screen-energie.png" width="180"><br><sub>Energie</sub></td>
 <td align="center"><img src="images/screen-server.png" width="180"><br><sub>Server</sub></td>
+<td align="center"><img src="images/screen-bluetooth.png" width="180"><br><sub>Bluetooth-Radar</sub></td>
 <td align="center" colspan="2"><img src="images/tablet-gehirn.png" width="380"><br><sub>Tablet-Ansicht</sub></td>
 </tr>
 </table>
@@ -84,7 +88,7 @@ HACS trägt die Ressource automatisch ein.
    - Typ: **JavaScript-Modul**
 4. Lade die Seite neu oder starte die App neu.
 
-> 💡 **Update manuell:** Nach einem Update hängst du an die Ressourcen-URL `?v=3.8.1` an, also die neue Versionsnummer. Sonst zeigt der Browser noch die alte Version aus dem Zwischenspeicher. Ob die neue Version läuft, siehst du oben in der Karte.
+> 💡 **Update manuell:** Nach einem Update hängst du an die Ressourcen-URL `?v=3.9.0` an, also die neue Versionsnummer. Sonst zeigt der Browser noch die alte Version aus dem Zwischenspeicher. Ob die neue Version läuft, siehst du oben in der Karte.
 
 ### Dashboard anlegen
 
@@ -117,7 +121,14 @@ Alles lässt sich im **visuellen Editor** einstellen. Die wichtigsten Optionen f
 | `tabs` | `brain, chat, cameras, net, energy, server` | Bereiche in der unteren Leiste, in dieser Reihenfolge. Zusätzlich möglich: `climate`, `calendar`, `house`, `timer` |
 | `default_tab` | erster Bereich | Startbereich |
 | `info` | `brain, lights, battery, timer, weather, connection` | Infofelder auf der Startseite: `brain`, `lights`, `climate`, `calendar`, `timer`, `weather`, `power`, `battery`, `connection` |
-| `info_entities` | – | Eigene Entitäten als zusätzliche Infofelder |
+| `info_entities` | – | Eigene Entitäten als zusätzliche Infofelder. Auch als Objekt mit `name`, `attribute`, `unit`, `text`, `tap_action` |
+| `activities` | automatisch | Leiste „Was gerade läuft“: `washer`, `dishwasher`, `airfryer`, `convector` mit `power`, `remaining`, `status`, `switch`, `timer`, `threshold`; `false` schaltet ab |
+| `activities_interval` | `6` | Sekunden pro Gerät in der Leiste |
+| `cinema` | `true` | Kodi bzw. Mediaplayer mit Cover und Restzeit in der Leiste |
+| `background` | `black` | `black` oder `gradient` |
+| `trace_chip` | `true` | Gedankenspur als Zeile in der Statusleiste |
+| `learn_quick` | `true` | Häufige Fragen als Schnellknöpfe (nur auf dem jeweiligen Gerät gespeichert) |
+| `reply_charts` | `true` | 24-Stunden-Diagramm unter passenden Antworten |
 | `pipeline_id` | bevorzugte | Assist-Pipeline |
 | `speak_on` | `device` | Sprachausgabe: `device`, `speaker`, `both`, `off` |
 | `speaker` | – | `media_player` für `speaker`/`both` |
@@ -143,9 +154,16 @@ cameras:
   cameras: [camera.einfahrt, camera.garten]
   alarm: alarm_control_panel.alarmanlage
   door: { entity: binary_sensor.haustuer, name: Haustür }
+  timeline: true        # Ereignis-Zeitleiste
+  events:               # optional, sonst automatisch
+    - entity: binary_sensor.bewegung_flur
+      camera: camera.flur
 net:
   zigbee: true
   wifi: true
+  radar: true           # Funkradar
+  ble: true             # Bluetooth-Radar (Bermuda / iBeacon)
+  ble_exclude: []       # Geräte ausblenden (Teil des Namens)
   router_name: WLAN-Router
 energy:
   entities: []          # leer = alle Leistungs-Sensoren automatisch
@@ -178,6 +196,14 @@ cards:                  # eigene HA-Karten unter einem Bereich
 
 Für die Tonnen-Anzeige brauchst du einen Kalender mit den Abfuhrterminen. Empfohlen ist die HACS-Integration **[Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule)**, die viele Städte und Entsorger kennt. A.M.Y. erkennt Müll-Kalender am Namen und die Tonnenart am Termintitel: Bio, Gelber Sack, Papier, Rest, Glas, Sonder.
 
+### Bluetooth-Radar
+
+Das Bluetooth-Radar nutzt die HACS-Integration **[Bermuda BLE Trilateration](https://github.com/agittins/bermuda)** oder die eingebaute **iBeacon**-Integration. Als Empfänger dienen z. B. ESP32 mit ESPHome als Bluetooth-Proxy. Fehlt die Signalstärke, aktiviere in Bermuda den passenden Sensor – der Abstand reicht aber schon.
+
+### Was gerade läuft
+
+Geräte werden am Namen erkannt (Wasch…, Spül…, Airfryer, Konvektor). Entscheidend ist die Leistung: Ein eingeschalteter Zwischenstecker mit 0 W gilt nicht als laufend. Restzeit und Programm kommen z. B. von **WashData**. Mit `activities:` legst du Entitäten fest, wenn die Erkennung nicht passt.
+
 ### Server-Daten
 
 Für CPU, RAM und Temperatur brauchst du die Integration **System Monitor**. Daten zum Zigbee-Koordinator gibt es für SLZB-Geräte über die Integration **SMLIGHT**.
@@ -204,6 +230,7 @@ Mit <a href="https://github.com/NemesisRE/kiosk-mode">Kiosk Mode</a> (HACS) und 
 
 - [x] 3D-Gehirn, Assist, Chat, Kameras, Netzwerk, Energie, Server
 - [x] Klima, Kalender & Müllabfuhr, Tablet-Ansicht
+- [x] Was gerade läuft, Funkradar, Bluetooth-Radar, Ereignis-Zeitleiste, Update-Zentrale
 - [ ] Englische Oberfläche
 
 ## ☕ Unterstützen
@@ -225,7 +252,7 @@ Fehler und Ideen bitte als [Issue](https://github.com/ESPerimente/amy-dashboard/
 
 ## 🇬🇧 English
 
-**A.M.Y. – Always Minding Your Home** is a fullscreen dashboard card for Home Assistant. Your home appears as a live 3D brain: every device is a neuron that fires when it changes. Talk to it by text or voice through your own Assist pipeline. It also covers chat history, cameras with alarm panel, an animated Zigbee/WiFi network map, live energy, server stats, climate with thermostats, calendar with waste collection countdown, and an automatic tablet layout when you rotate your phone. Everything is configurable in the visual editor, fully local, with no dependencies.
+**A.M.Y. – Always Minding Your Home** is a fullscreen dashboard card for Home Assistant. Your home appears as a live 3D brain: every device is a neuron that fires when it changes. Talk to it by text or voice through your own Assist pipeline. It also covers a "now running" strip (Kodi, washing machine, air fryer, heater), chat history with learned quick buttons and mini charts, cameras with alarm panel and an event timeline, a radio radar for Zigbee/WiFi, a Bluetooth presence radar (Bermuda / iBeacon), an animated Zigbee/WiFi network map, live energy, server stats, climate with thermostats, calendar with waste collection countdown, and an automatic tablet layout when you rotate your phone. Everything is configurable in the visual editor, fully local, with no dependencies.
 
 **Install:** add `https://github.com/ESPerimente/amy-dashboard` as a custom HACS repository (type *Dashboard*), or copy `amy-dashboard-card.js` to `/config/www/amy/` and add `/local/amy/amy-dashboard-card.js` as a *JavaScript module* resource. Then create a dashboard with a *Panel* view and add the card `custom:amy-dashboard-card` with `fullscreen: true`.
 
