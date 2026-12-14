@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.9.2
+- Neu: Designs für das Gehirn, auf Wunsch aus der Community – Gehirn, Kugel, Holo-Kern, Holo Glut, Holo Eis und Holo Nova
+- Umschalten direkt in der Karte: Neural Core antippen, oben unter „Form“ wählen (gilt pro Gerät)
+- Standard-Design für alle Geräte im Editor unter Gehirn → Form (Option `brain.shape`)
+- Holo-Designs reagieren auf A.M.Y.: grün beim Zuhören, schneller beim Denken, eigene Farbe beim Sprechen
+- Ruhige Animation: Holo-Designs drehen und pulsieren bewusst langsam
+
 ## 3.9.0
 - Neu: Leiste „Was gerade läuft“ – Kodi mit Cover und Restzeit, Waschmaschine (WashData), Airfryer, Konvektor mit Timer, Spülmaschine; nur sichtbar, wenn etwas läuft, mit Wischen
 - Neu: Neuronen mit Lichtstrahl und Namensschild beim Schalten

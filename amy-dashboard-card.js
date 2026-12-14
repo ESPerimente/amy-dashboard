@@ -1,5 +1,5 @@
 /*
- * A.M.Y. Dashboard  –  v3.9.0
+ * A.M.Y. Dashboard  –  v3.9.1
  * Copyright (c) 2026 ESPerimente. Alle Rechte vorbehalten.
  * Nutzung gemäß LICENSE erlaubt – Veränderung und Weiterverbreitung nicht.
  * https://github.com/ESPerimente/amy-dashboard
@@ -9,7 +9,7 @@
  * Kalender & Müllabfuhr, automatische Tablet-Ansicht. Visueller Editor.
  * Keine Abhängigkeiten.
  */
-const AMY_VERSION = '3.9.0';
+const AMY_VERSION = '3.9.2';
 
 const TAB_DEFS = {
   brain:   { name: 'Gehirn',   icon: 'mdi:brain' },
@@ -449,6 +449,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #al>*{display:block;margin-top:8px}
 /* Netzwerk / Zigbee */
 .zmap{position:relative;height:270px}
+.shp{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.shp button{padding:6px 12px;border-radius:16px;border:1px solid rgba(52,231,255,.3);background:transparent;color:#9FD9E6;font-size:12px;cursor:pointer}
+.shp button.act{background:rgba(52,231,255,.16);color:#34E7FF;border-color:#34E7FF;box-shadow:0 0 10px rgba(52,231,255,.3)}
 .nseg{display:flex;gap:6px;margin:0 0 8px;grid-column:1/-1}
 .nseg button{flex:1;padding:7px 0;border-radius:18px;border:1px solid rgba(52,231,255,.25);background:transparent;color:#7FA9B8;font-size:11px;letter-spacing:1.3px;cursor:pointer}
 .nseg button.act{background:rgba(52,231,255,.14);color:#34E7FF;border-color:#34E7FF}
@@ -756,6 +759,39 @@ class MeshView {
 }
 
 /* Funkradar: alle Funkgeräte um das Haus, Abstand = Signalstärke */
+/* ---- Alternative Formen für das Gehirn (Option brain.shape bzw. Auswahl im Gehirn-Menü) */
+const SHAPES = [['brain', 'Gehirn'], ['core', 'Kugel'], ['holo', 'Holo-Kern'], ['holo_glut', 'Holo Glut'], ['holo_eis', 'Holo Eis'], ['holo_nova', 'Holo Nova']];
+/* Varianten des Holo-Kerns: Farben, Tempo, Muster */
+const HOLO_V = {
+  holo: { c: [52, 231, 255], c2: [155, 123, 255], speak: [255, 200, 87], think: [52, 231, 255], node: null, sp: 0.35, mer: 12, lat: 5, gy: [[0.62, 1.15, 0.38, 0], [0.67, -0.62, -0.52, 1], [0.72, 0.28, 0.24, 2]], np: 35, tk: 120, arcs: 3, poly: 0, wv: 7, core: 1, side: true },
+  holo_glut: { c: [255, 138, 36], c2: [255, 214, 120], speak: [255, 236, 170], think: [255, 96, 40], node: [255, 168, 70], sp: 0.3, mer: 0, lat: 9, gy: [[0.66, 1.4, 0.22, 0], [0.74, 1.4, -0.16, 2]], np: 50, tk: 72, arcs: 5, poly: 6, wv: 8, core: 1.25, side: true },
+  holo_eis: { c: [170, 214, 255], c2: [255, 255, 255], speak: [210, 240, 255], think: [120, 180, 255], node: [190, 225, 255], sp: 0.22, mer: 18, lat: 8, gy: [[0.6, 0.5, 0.2, 1], [0.64, -0.9, -0.14, 0], [0.69, 1.3, 0.11, 1], [0.74, 0.1, -0.09, 2]], np: 25, tk: 180, arcs: 2, poly: 0, wv: 0, core: 0.8, side: false },
+  holo_nova: { c: [175, 110, 255], c2: [255, 80, 200], speak: [255, 120, 220], think: [120, 90, 255], node: [200, 140, 255], sp: 0.4, mer: 8, lat: 3, gy: [[0.6, 0.9, 0.6, 1], [0.66, -1.1, -0.45, 1], [0.71, 0.2, 0.35, 1]], np: 40, tk: 96, arcs: 4, poly: 3, wv: 7, core: 1.1, side: true },
+};
+const SWAY_SHAPES = [];
+function altShape(kind, n) {
+  let seed = 29;
+  const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const p = [];
+  if (kind === 'core') {
+    for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, ra = Math.sqrt(1 - y * y), t = i * 2.39996; p.push([Math.cos(t) * ra, y, Math.sin(t) * ra]); }
+  } else if (kind === 'dna') {
+    const m = Math.floor(n * 0.75);
+    for (let i = 0; i < m; i++) { const k = i / m, a = k * 9 + (i % 2 ? Math.PI : 0); p.push([Math.cos(a) * 0.45, k * 1.8 - 0.9, Math.sin(a) * 0.45]); }
+    for (let i = m; i < n; i++) { const k = Math.floor(r() * 24) / 24, a = k * 9, sv = r() * 2 - 1; p.push([Math.cos(a) * 0.45 * sv, k * 1.8 - 0.9, Math.sin(a) * 0.45 * sv]); }
+  } else if (kind.startsWith('holo')) {
+    /* Holo-Kern: geodätische Hülle plus innere Schale – feste Größe, die Ringe zeichnet der Renderer */
+    const m = Math.floor(n * 0.8);
+    for (let i = 0; i < m; i++) { const y = 1 - (2 * (i + 0.5)) / m, ra = Math.sqrt(1 - y * y), t = i * 2.39996; p.push({ x: Math.cos(t) * ra * 0.5, y: y * 0.5, z: Math.sin(t) * ra * 0.5, k: 'c' }); }
+    const m2 = n - m;
+    for (let i = 0; i < m2; i++) { const y = 1 - (2 * (i + 0.5)) / m2, ra = Math.sqrt(1 - y * y), t = i * 2.39996 + 0.7; p.push({ x: Math.cos(t) * ra * 0.27, y: y * 0.27, z: Math.sin(t) * ra * 0.27, k: 'c' }); }
+    return p;
+  }
+  /* auf die Größe des Gehirns bringen */
+  const mx = Math.max(...p.map((q) => Math.max(Math.abs(q[0]) / 0.8, Math.abs(q[1]) / 0.78, Math.abs(q[2]) / 1.0)));
+  return p.map((q) => ({ x: q[0] / mx, y: q[1] / mx, z: q[2] / mx, k: 'c' }));
+}
+
 class RadarView {
   constructor(canvas, opt) { this.cv = canvas; this.ctx = canvas.getContext ? canvas.getContext('2d') : null; this.blips = []; this.raf = 0; this.last = 0; this.ang = 0; this.W = 0; this.H = 0; this.sel = null; this.opt = opt || {}; this.sectors = []; }
   set(blips) {
@@ -1542,7 +1578,10 @@ class AmyDashboardCard extends HTMLElement {
       const NAMES = { light: 'Lichter', switch: 'Schalter', input_boolean: 'Helfer', fan: 'Lüfter', climate: 'Thermostate', cover: 'Rollos', lock: 'Schlösser', media_player: 'Medien', camera: 'Kameras', binary_sensor: 'Melder', sensor: 'Sensoren', person: 'Personen', device_tracker: 'Tracker', automation: 'Automationen', timer: 'Timer', vacuum: 'Sauger', remote: 'Fernbedienungen' };
       const bad = ids.filter((id) => BAD(S[id])).sort((a, b) => String((S[a] || {}).attributes?.friendly_name || a).localeCompare(String((S[b] || {}).attributes?.friendly_name || b)));
       const lit2 = ids.filter((id) => lit(id, S[id]));
+      let cur = 'brain'; try { cur = localStorage.getItem('amy_shape') || (this._cfg.brain && this._cfg.brain.shape) || 'brain'; } catch (e) { /* egal */ } if (!SHAPES.some((x) => x[0] === cur)) cur = 'brain';
       body.innerHTML = `
+        <div class="sub">Form</div>
+        <div class="shp">${SHAPES.map(([k, l]) => `<button data-shape="${k}" class="${k === cur ? 'act' : ''}">${l}</button>`).join('')}</div>
         <div class="estats">
           <div class="st"><small>Neuronen</small><b>${ids.length}</b></div>
           <div class="st"><small>Erreichbar</small><b>${ids.length - bad.length} / ${ids.length}</b></div>
@@ -1557,7 +1596,11 @@ class AmyDashboardCard extends HTMLElement {
         ${lit2.map((id) => `<div class="nrow" data-e="${esc(id)}"><ha-icon icon="mdi:lightning-bolt-circle"></ha-icon><div class="nn"><b>${esc(S[id].attributes.friendly_name || id)}</b><small>${esc(de(S[id].state))} · seit ${esc(ago(S[id].last_changed).replace('vor ', ''))}</small></div><span></span></div>`).join('') || '<div class="hint">Gerade nichts aktiv.</div>'}
         <div class="hint">Unwichtiges blenden Sie im Editor unter Gehirn aus (Gerätetypen) oder mit „exclude“ in der YAML.</div>`;
     };
-    body.onclick = (e) => { const r = e.target.closest('[data-e]'); if (r) this._moreInfo(r.dataset.e); };
+    body.onclick = (e) => {
+      const sb = e.target.closest('[data-shape]');
+      if (sb) { try { localStorage.setItem('amy_shape', sb.dataset.shape); } catch (er) { /* egal */ } if (this._reshape) this._reshape(); render(); return; }
+      const r = e.target.closest('[data-e]'); if (r) this._moreInfo(r.dataset.e);
+    };
     render();
     const tick = setInterval(render, 5000);
     onClose(() => clearInterval(tick));
@@ -1753,8 +1796,11 @@ class AmyDashboardCard extends HTMLElement {
     const cv = q('cv');
     const ctx = cv.getContext ? cv.getContext('2d') : null;
     let nodes = [], edges = [], adj = [], pulses = [], rings = [], tags = [], beams = [], sig = '', raf = 0, last = 0, W = 0, H = 0;
+    let holoT = 0, holoWave = 0, holoWaves = [], holoP = null, holoPV = '', holoSpr = null, holoSprV = '';
     const showTags = bc.labels !== false;
     const REST_X = -0.12;
+    let curShapeC = 'brain';
+    this._reshape = () => { sig = ''; rebuild(); };
     let rotY = -1.25, rotX = REST_X, released = 0, drag = null, sel = -1, spark = 0, infoTick = null, ro = null, neurons = 0, onCnt = 0, badCnt = 0;
 
     /* Leucht-Sprites (einmal vorberechnet) */
@@ -1793,8 +1839,11 @@ class AmyDashboardCard extends HTMLElement {
       return out.sort((a, b) => ord.get(a.split('.')[0]) - ord.get(b.split('.')[0]) || a.localeCompare(b));
     };
 
+    const curShape = () => { let v = null; try { v = localStorage.getItem('amy_shape'); } catch (e) { /* egal */ } return SHAPES.some((x) => x[0] === v) ? v : (SHAPES.some((x) => x[0] === bc.shape) ? bc.shape : 'brain'); };
     /* Gehirnform: Großhirn (2 Hälften, Furchen, Schläfenlappen), Kleinhirn, Hirnstamm */
     const shape = (n) => {
+      const kind = curShape();
+      if (kind !== 'brain') { rings = []; const cx = altShape(kind, n); cx.sort((a, b) => Math.atan2(a.y, a.z) - Math.atan2(b.y, b.z)); return { cx, extra: [] }; }
       let seed = 13;
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       const ga = Math.PI * (3 - Math.sqrt(5));
@@ -1862,7 +1911,7 @@ class AmyDashboardCard extends HTMLElement {
 
     const rebuild = () => {
       const ids = pick();
-      const s = ids.join('|');
+      const s = curShape() + '#' + ids.join('|');
       if (s === sig) return false;
       sig = s;
       const total = Math.max(MINN, Math.round(ids.length * 1.35));
@@ -1875,6 +1924,7 @@ class AmyDashboardCard extends HTMLElement {
       });
       neurons = ids.length;
       this._brainIds = ids;
+      curShapeC = curShape();
       link(); pulses = []; sel = -1; q('pop').hidden = true;
       return true;
     };
@@ -2044,13 +2094,14 @@ class AmyDashboardCard extends HTMLElement {
         if (idle > (bc.realign_delay ?? 1200)) {
           const k = Math.min(1, dt * 2.2);
           rotX += (REST_X - rotX) * k;
-          rotY += dt * (mood === 'think' ? 0.45 : 0.12) * Math.min(1, (idle - (bc.realign_delay ?? 1200)) / 1500);
+          if (SWAY_SHAPES.includes(curShapeC)) { const tgt = Math.sin(ts / 1000 * (mood === 'think' ? 0.9 : 0.3)) * 0.55; rotY += (tgt - (((rotY + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI)) * Math.min(1, dt * 1.5); }
+          else rotY += dt * (mood === 'think' ? 0.45 : 0.12) * (HOLO_V[curShapeC] ? HOLO_V[curShapeC].sp : 1) * Math.min(1, (idle - (bc.realign_delay ?? 1200)) / 1500);
         }
       }
       spark -= dt * 1000;
       if (spark <= 0 && nodes.length) {
         fire(Math.floor(Math.random() * nodes.length), mood === 'idle' ? 0.45 : 0.8);
-        spark = mood === 'think' ? 80 : mood === 'speak' ? 150 : mood === 'listen' ? 240 : 1400 + Math.random() * 1600;
+        spark = (mood === 'think' ? 80 : mood === 'speak' ? 150 : mood === 'listen' ? 240 : 1400 + Math.random() * 1600) * (HOLO_V[curShapeC] ? 2.5 : 1);
       }
       const cy = Math.cos(rotY), sy = Math.sin(rotY), cxr = Math.cos(rotX), sxr = Math.sin(rotX);
       const sc = Math.min(W * 0.43, H * 0.56) * (bc.zoom || 1), ox = W / 2, oy = H * 0.47;
@@ -2078,11 +2129,137 @@ class AmyDashboardCard extends HTMLElement {
         ring.forEach((p, k) => { proj(p, tmp); if (k) ctx.lineTo(tmp.px, tmp.py); else ctx.moveTo(tmp.px, tmp.py); });
         ctx.stroke();
       }
+      const HV = HOLO_V[curShapeC];
+      if (HV && HV.node && holoSprV !== curShapeC) { holoSprV = curShapeC; holoSpr = sprite(HV.node.join(',')); }
+      if (HV) {
+        /* ===== Holo-Kern (eigene Gestaltung für A.M.Y.) ===== */
+        const spd = HV.sp * (mood === 'think' ? 1.8 : mood === 'speak' ? 1.3 : mood === 'listen' ? 1.1 : 1);
+        holoT += dt * spd;
+        const HC = mood === 'listen' ? [124, 255, 178] : mood === 'speak' ? HV.speak : mood === 'think' ? HV.think : HV.c;
+        const HC2 = mood === 'think' ? HV.c2 : mood === 'idle' ? HV.c2 : HC;
+        const col = (al, c) => { const k = c || HC; return `rgba(${k[0]},${k[1]},${k[2]},${Math.max(0, al).toFixed(3)})`; };
+        const beat = 0.5 + 0.5 * Math.sin(holoT * (mood === 'speak' ? 6 : mood === 'think' ? 4 : 2.5));
+        const HR = Math.max(40, Math.min(oy - 3, H - oy - 3, W / 2 - 4, sc * 1.25));
+        const gk = Math.max(1, HR / sc / 0.98);
+        const rot3 = (x, y, z, ax, ay) => { const y1 = y * Math.cos(ax) - z * Math.sin(ax), z1 = y * Math.sin(ax) + z * Math.cos(ax); return { x: x * Math.cos(ay) + z1 * Math.sin(ay), y: y1, z: -x * Math.sin(ay) + z1 * Math.cos(ay) }; };
+        const path3 = (fn, steps, front, back, lw, dash) => {
+          /* 3D-Linie: vorne hell, hinten schwach */
+          const pf = new Path2D(), pb = new Path2D(); let prev = null;
+          for (let k = 0; k <= steps; k++) {
+            const w = fn(k / steps); proj(w, tmp);
+            const cur = { x: tmp.px, y: tmp.py, d: tmp.d };
+            if (prev && (!dash || k % 2)) { const P = cur.d + prev.d > 1 ? pf : pb; P.moveTo(prev.x, prev.y); P.lineTo(cur.x, cur.y); }
+            prev = cur;
+          }
+          ctx.lineWidth = lw; ctx.strokeStyle = col(back); ctx.stroke(pb); ctx.strokeStyle = col(front); ctx.stroke(pf);
+        };
+        ctx.globalAlpha = 1;
+        /* Lichthof */
+        let gg = ctx.createRadialGradient(ox, oy, 0, ox, oy, HR);
+        gg.addColorStop(0, col(0.22 + 0.12 * beat)); gg.addColorStop(0.35, col(0.07)); gg.addColorStop(1, col(0));
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ox, oy, HR, 0, 6.283); ctx.fill();
+        /* Drahtgitter der Hülle: Längen- und Breitenkreise drehen mit */
+        for (let m = 0; m < HV.mer; m++) { const a = (m / HV.mer) * Math.PI; path3((f) => { const t = f * 6.283; return { x: Math.cos(a) * Math.sin(t) * 0.5, y: Math.cos(t) * 0.5, z: Math.sin(a) * Math.sin(t) * 0.5 }; }, 36, 0.13, 0.035, 0.6); }
+        for (let l = 1; l <= HV.lat; l++) { const yy = Math.cos((l / (HV.lat + 1)) * Math.PI) * 0.5, rr = Math.sqrt(0.25 - yy * yy); path3((f) => ({ x: Math.cos(f * 6.283) * rr, y: yy, z: Math.sin(f * 6.283) * rr }), 36, 0.13, 0.035, 0.6); }
+        /* Kreiselringe: drei geneigte Bahnen mit je einem Trabanten */
+        const GY = HV.gy.map(([r0, ax, w, ty]) => [r0 * gk, ax, w, ty]);
+        GY.forEach(([R, ax, w, ty]) => {
+          const ph = holoT * w;
+          path3((f) => rot3(Math.cos(f * 6.283) * R, 0, Math.sin(f * 6.283) * R, ax, ph), 72, ty === 1 ? 0.55 : 0.42, 0.1, ty === 0 ? 1.4 : 1, ty === 1);
+          if (ty === 2) for (let k = 0; k < 24; k++) { const t = (k / 24) * 6.283; path3((f) => { const rr = R + (k % 6 ? 0.018 : 0.04) * f; return rot3(Math.cos(t) * rr, 0, Math.sin(t) * rr, ax, ph); }, 1, 0.6, 0.12, 1); }
+          for (let s2 = 0; s2 < 2; s2++) {
+            const t = holoT * (0.5 + ty * 0.15) * (s2 ? -1 : 1) + ty * 2 + s2 * 3.1;
+            proj(rot3(Math.cos(t) * R, 0, Math.sin(t) * R, ax, ph), tmp);
+            const sz = 8 + 10 * tmp.d; ctx.globalAlpha = 0.5 + 0.5 * tmp.d; ctx.drawImage(SP_W, tmp.px - sz / 2, tmp.py - sz / 2, sz, sz); ctx.globalAlpha = 1;
+          }
+        });
+        /* Datenpartikel auf eigenen Bahnen, mit Schweif */
+        if (!holoP || holoPV !== curShapeC) { holoPV = curShapeC; holoP = []; for (let i = 0; i < HV.np; i++) holoP.push({ R: 0.54 + Math.random() * 0.3, ax: Math.random() * 3.14, ay: Math.random() * 6.28, w: (0.35 + Math.random() * 0.5) * (Math.random() < 0.5 ? -1 : 1), ph: Math.random() * 6.28 }); }
+        holoP.forEach((pp) => {
+          for (let k = 4; k >= 0; k--) {
+            const t = pp.ph + holoT * pp.w - k * 0.05 * Math.sign(pp.w);
+            proj(rot3(Math.cos(t) * pp.R * gk, 0, Math.sin(t) * pp.R * gk, pp.ax, pp.ay), tmp);
+            ctx.fillStyle = col((0.15 + 0.6 * tmp.d) * (1 - k / 5), k ? HC : [230, 255, 255]);
+            ctx.fillRect(tmp.px - (k ? 0.6 : 1), tmp.py - (k ? 0.6 : 1), k ? 1.2 : 2, k ? 1.2 : 2);
+          }
+        });
+        /* HUD-Ebene (flach zum Betrachter) */
+        ctx.save(); ctx.translate(ox, oy);
+        /* Skalenring mit Teilstrichen und Gradzahlen */
+        const sr = HR * 0.93;
+        ctx.rotate(holoT * 0.06);
+        ctx.strokeStyle = col(0.38); ctx.lineWidth = 1; ctx.beginPath();
+        for (let k = 0; k < HV.tk; k++) { const a = (k / HV.tk) * 6.283, l = k % 10 === 0 ? 7 : k % 5 === 0 ? 4.5 : 2.2; ctx.moveTo(Math.cos(a) * sr, Math.sin(a) * sr); ctx.lineTo(Math.cos(a) * (sr - l), Math.sin(a) * (sr - l)); }
+        ctx.stroke();
+        ctx.strokeStyle = col(0.18); ctx.beginPath(); ctx.arc(0, 0, sr + 1.5, 0, 6.283); ctx.stroke();
+        ctx.fillStyle = col(0.5); ctx.font = '7px "Roboto Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let k = 0; k < 4; k++) { ctx.save(); ctx.rotate((k * Math.PI) / 2); ctx.fillText(String(k * 90).padStart(3, '0'), 0, -sr + 12); ctx.restore(); }
+        /* Abtaststrahl entlang des Skalenrings */
+        const sw = holoT * 0.7;
+        for (let k = 0; k < 26; k++) { ctx.strokeStyle = col(0.75 * (1 - k / 26), HC2); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, sr - 3, sw - (k + 1) * 0.025, sw - k * 0.025); ctx.stroke(); }
+        ctx.rotate(-holoT * 0.06);
+        /* äußere Segmentbögen, gegenläufig */
+        ctx.rotate(-holoT * 0.12);
+        ctx.lineWidth = 2.2; ctx.strokeStyle = col(0.55);
+        for (let k = 0; k < HV.arcs; k++) { const a = (k * 6.283) / HV.arcs; ctx.beginPath(); ctx.arc(0, 0, HR, a, a + 2.25 / HV.arcs); ctx.stroke(); ctx.fillStyle = col(0.9); ctx.beginPath(); ctx.arc(Math.cos(a + 2.25 / HV.arcs) * HR, Math.sin(a + 2.25 / HV.arcs) * HR, 1.8, 0, 6.283); ctx.fill(); }
+        ctx.lineWidth = 1; ctx.strokeStyle = col(0.25);
+        for (let k = 0; k < HV.arcs; k++) { const a = ((k + 0.5) * 6.283) / HV.arcs; ctx.beginPath(); ctx.arc(0, 0, HR - 4, a, a + 1.8 / HV.arcs); ctx.stroke(); }
+        if (HV.poly) {
+          /* Vielecke im Kernbereich, gegeneinander drehend */
+          for (const [rr, w, al] of [[0.82, 0.5, 0.4], [0.7, -0.8, 0.25]]) {
+            ctx.save(); ctx.rotate(holoT * w * 0.2); ctx.strokeStyle = col(al, HC2); ctx.lineWidth = 1; ctx.beginPath();
+            for (let k = 0; k <= HV.poly; k++) { const a = (k / HV.poly) * 6.283 - Math.PI / 2, x = Math.cos(a) * HR * rr, y = Math.sin(a) * HR * rr; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+            ctx.stroke();
+            if (HV.poly === 6) { ctx.beginPath(); for (let k = 0; k < 6; k += 2) { const a = (k / 6) * 6.283 - Math.PI / 2; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * HR * rr, Math.sin(a) * HR * rr); } ctx.strokeStyle = col(al * 0.35, HC2); ctx.stroke(); }
+            ctx.restore();
+          }
+        }
+        ctx.rotate(holoT * 0.12);
+        /* Kernringe: gestrichelt, gegeneinander laufend */
+        ctx.lineWidth = 1;
+        [[0.22, 0.9, [3, 4]], [0.3, -0.6, [10, 3, 2, 3]], [0.36, 0.35, [1, 3]]].forEach(([r, w, d]) => {
+          ctx.save(); ctx.rotate(holoT * w * 0.6); ctx.setLineDash(d); ctx.strokeStyle = col(0.45, HC2); ctx.beginPath(); ctx.arc(0, 0, sc * r, 0, 6.283); ctx.stroke(); ctx.restore();
+        });
+        ctx.setLineDash([]);
+        /* Schockwellen beim Sprechen, Denken und gelegentlich im Ruhezustand */
+        holoWave -= dt;
+        if (holoWave <= 0) { holoWaves.push(0); holoWave = mood === 'speak' ? 1.6 : mood === 'think' ? 2.4 : mood === 'listen' ? 3 : (HV.wv || 9e9); }
+        for (let k = holoWaves.length - 1; k >= 0; k--) {
+          holoWaves[k] += dt * 0.3; const e = holoWaves[k];
+          if (e >= 1) { holoWaves.splice(k, 1); continue; }
+          ctx.strokeStyle = col(0.45 * (1 - e)); ctx.lineWidth = 1.5 * (1 - e) + 0.3; ctx.beginPath(); ctx.arc(0, 0, sc * 0.25 + (HR - sc * 0.25) * e, 0, 6.283); ctx.stroke();
+        }
+        /* Seitliche Klammern mit Pegelanzeige */
+        if (HV.side && W / 2 - HR > 34) {
+          for (const sd of [-1, 1]) {
+            const bx = sd * (HR + 14);
+            ctx.strokeStyle = col(0.35); ctx.lineWidth = 1; ctx.beginPath();
+            ctx.moveTo(bx + sd * 6, -HR * 0.62); ctx.lineTo(bx, -HR * 0.62); ctx.lineTo(bx, HR * 0.62); ctx.lineTo(bx + sd * 6, HR * 0.62); ctx.stroke();
+            for (let k = 0; k < 14; k++) {
+              const y = -HR * 0.55 + (k / 13) * HR * 1.1;
+              const lv = 0.25 + 0.75 * Math.abs(Math.sin(holoT * (sd > 0 ? 1.6 : 1.2) + k * 0.7)) * (mood === 'speak' ? 1 : mood === 'think' ? 0.8 : 0.45);
+              ctx.fillStyle = col(0.15 + 0.5 * lv, k % 4 ? HC : HC2); ctx.fillRect(sd > 0 ? bx + 4 : bx - 4 - 12 * lv, y - 1, 12 * lv, 2);
+            }
+            ctx.fillStyle = col(0.55); ctx.font = '7px "Roboto Mono", monospace'; ctx.textAlign = sd > 0 ? 'left' : 'right';
+            ctx.fillText(sd > 0 ? 'SYN ' + edges.length : 'NEU ' + neurons, bx + sd * 2, -HR * 0.62 - 7);
+            ctx.fillText(sd > 0 ? (MOOD_TXT[mood] || 'BEREIT').slice(0, 9) : 'T+' + (holoT % 1000).toFixed(1), bx + sd * 2, HR * 0.62 + 8);
+          }
+        }
+        ctx.restore();
+        /* Kern: pulsierender Lichtpunkt mit Strahlenkranz */
+        const cr = sc * (0.09 + 0.025 * beat) * HV.core;
+        gg = ctx.createRadialGradient(ox, oy, 0, ox, oy, cr * 2.6);
+        gg.addColorStop(0, 'rgba(255,255,255,.95)'); gg.addColorStop(0.25, col(0.85)); gg.addColorStop(0.6, col(0.22)); gg.addColorStop(1, col(0));
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ox, oy, cr * 2.6, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = col(0.35); ctx.lineWidth = 0.8; ctx.beginPath();
+        for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.283 + holoT * 0.4, l = cr * (1.3 + (k % 2 ? 0.4 : 1.1) * (0.6 + 0.4 * beat)); ctx.moveTo(ox + Math.cos(a) * cr * 1.05, oy + Math.sin(a) * cr * 1.05); ctx.lineTo(ox + Math.cos(a) * l, oy + Math.sin(a) * l); }
+        ctx.stroke();
+      }
       /* Synapsen */
       ctx.lineWidth = 0.7;
       for (const [i, j] of edges) {
         const a = nodes[i], b = nodes[j];
-        const c = GRAD[Math.round((a.ci + b.ci) / 2)];
+        const c = HV && HV.node ? HV.node : GRAD[Math.round((a.ci + b.ci) / 2)];
         const al = 0.05 + 0.2 * ((a.d + b.d) / 2) + 0.6 * Math.max(a.fire, b.fire);
         ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`;
         ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py); ctx.stroke();
@@ -2101,7 +2278,7 @@ class AmyDashboardCard extends HTMLElement {
       /* Neuronen */
       nodes.forEach((n, i) => {
         const deco = !n.id;
-        const spr = n.bad ? SP_R : SPR[n.ci];
+        const spr = n.bad ? SP_R : HV && HV.node ? holoSpr : SPR[n.ci];
         const base = deco ? 0.14 + 0.14 * n.d + 0.06 * Math.sin(n.tw * 1.7) : n.bad ? 0.3 : 0.3 + 0.35 * n.d;
         let s = deco ? 6 + 5 * n.d : 9 + 8 * n.d;
         if (n.on && !deco) s += 9 + 6 * n.d;
@@ -2114,7 +2291,8 @@ class AmyDashboardCard extends HTMLElement {
         }
         const r = deco ? 0.7 + 0.8 * n.d : 1.0 + 1.6 * n.d + (n.on ? 0.8 : 0);
         ctx.globalAlpha = deco ? 0.3 + 0.35 * n.d : 0.7 + 0.3 * n.d;
-        const c = n.bad ? C_RED : n.fire > 0.75 ? C_WHITE : n.on ? mix(GRAD[n.ci], C_WHITE, 0.45) : GRAD[n.ci];
+        const gc = HV && HV.node ? HV.node : GRAD[n.ci];
+        const c = n.bad ? C_RED : n.fire > 0.75 ? C_WHITE : n.on ? mix(gc, C_WHITE, 0.45) : gc;
         ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
         ctx.beginPath(); ctx.arc(n.px, n.py, r, 0, 6.283); ctx.fill();
         if (i === sel) {
@@ -3582,6 +3760,7 @@ const EDITOR_SCHEMA = [
     { name: 'max', selector: { number: { min: 20, max: 400, mode: 'box' } } },
     { name: 'min_neurons', selector: { number: { min: 60, max: 500, mode: 'box' } } },
     { name: 'domains', selector: { select: { multiple: true, options: BRAIN_DOMAINS.map((d) => ({ value: d, label: d })) } } },
+    { name: 'shape', selector: { select: { mode: 'dropdown', options: SHAPES.map(([v, l]) => ({ value: v, label: l })) } } },
     { name: 'zoom', selector: { number: { min: 0.5, max: 1.6, step: 0.05, mode: 'slider' } } },
     { name: 'show_info', selector: { boolean: {} } },
     { name: 'show_input', selector: { boolean: {} } },
@@ -3637,7 +3816,7 @@ const EDITOR_LABELS = {
   thermostats: 'Thermostate (leer = alle)', sensors: 'Temperatur-/Feuchte-Sensoren (leer = automatisch)', outdoor: 'Außentemperatur (leer = Wetter)',
   title: 'Titel', subtitle: 'Untertitel', fullscreen: 'Vollbild (für Panel-Ansicht)', background: 'Hintergrund', layout: 'Ansicht', tabs: 'Bereiche und Reihenfolge', default_tab: 'Startbereich',
   pipeline_id: 'Assistent (Agent + Stimme)', speak_on: 'Sprachausgabe auf', speaker: 'Lautsprecher (nur bei Lautsprecher/Beides)', mic_button: 'Großer Mikrofon-Knopf', clean_replies: 'Antworten glätten (ohne Emojis/Listen)', style_hint: 'Stilhinweis an Fragen (locker, kurz)',
-  max: 'Max. Geräte-Neuronen', min_neurons: 'Mindestzahl Neuronen (Dichte)', domains: 'Gerätetypen im Gehirn', zoom: 'Größe', show_info: 'Infofelder anzeigen', show_input: 'Eingabefeld anzeigen',
+  max: 'Max. Geräte-Neuronen', min_neurons: 'Mindestzahl Neuronen (Dichte)', domains: 'Gerätetypen im Gehirn', zoom: 'Größe', shape: 'Form (Standard; im Gehirn-Menü umschaltbar)', show_info: 'Infofelder anzeigen', show_input: 'Eingabefeld anzeigen',
   info: 'Infofelder', info_entities: 'Eigene Infofelder (Entitäten)',
   entities: 'Geräte (leer = alle Leistungs-Sensoren automatisch)', total_entity: 'Gesamt-Sensor (optional)', price: 'Strompreis', image: 'Bild (z. B. /local/amy/haus.jpg)', batteries: 'Batterien anzeigen',
   cameras: 'Kameras (leer = alle)', alarm: 'Alarmanlage (leer = automatisch)', zigbee: 'Zigbee-Netz anzeigen', wifi: 'WLAN-/Netzwerkgeräte anzeigen', router_name: 'Name des Routers in der Karte', door: 'Türsensor', chronicle_entities: 'Weitere Sensoren für die Chronik', devices: 'Zusätzlich überwachte Geräte', timers: 'Timer (leer = alle)', interval: 'Aktualisierung (Sekunden)', scenes: 'Szenen (leer = alle)',

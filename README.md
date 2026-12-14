@@ -23,7 +23,7 @@ Du sprichst per Text oder Stimme mit ihm. Kameras, Netzwerk, Energie, Server, Kl
 
 | | |
 |---|---|
-| 🧠 **3D-Gehirn** | Jedes Gerät ist ein Neuron. Schaltet etwas im Haus, feuert es live – mit Lichtstrahl und Namensschild. Du kannst das Gehirn drehen, danach richtet es sich von selbst wieder aus. |
+| 🧠 **3D-Gehirn** | Jedes Gerät ist ein Neuron. Schaltet etwas im Haus, feuert es live – mit Lichtstrahl und Namensschild. Du kannst das Gehirn drehen, danach richtet es sich von selbst wieder aus. Sechs Designs zur Wahl: Gehirn, Kugel, Holo-Kern, Holo Glut, Holo Eis und Holo Nova. |
 | ▶️ **Was gerade läuft** | Eine Leiste auf der Startseite zeigt laufende Geräte im Wechsel: Kodi mit Cover und Restzeit, Waschmaschine (z. B. WashData), Airfryer, Konvektor mit Timer, Spülmaschine. Nur sichtbar, wenn wirklich etwas läuft; per Wischen durchblättern. |
 | 💭 **Gedankenspur** | Eine Zeile in der Statusleiste zeigt, was A.M.Y. gerade denkt und schaltet. |
 | 🗣️ **Assist** | Fragen per Text oder Stimme über **deine** Assist-Pipeline. Agent und Stimme sind genau so, wie du sie in Home Assistant eingestellt hast. Die Antwort klingt direkt auf dem Gerät, von dem du sprichst. |
@@ -66,6 +66,25 @@ Du sprichst per Text oder Stimme mit ihm. Kameras, Netzwerk, Energie, Server, Kl
 </tr>
 </table>
 
+### 🎨 Designs für das Gehirn
+
+Sechs Designs, umschaltbar direkt in der Karte: **Neural Core** antippen und oben unter **Form** wählen.
+
+<p align="center"><img src="images/designs.png" alt="Designs" width="100%"></p>
+
+<table>
+<tr>
+<td align="center"><img src="images/screen-kugel.png" width="180"><br><sub>Kugel</sub></td>
+<td align="center"><img src="images/screen-holo-kern.png" width="180"><br><sub>Holo-Kern</sub></td>
+<td align="center"><img src="images/screen-holo-glut.png" width="180"><br><sub>Holo Glut</sub></td>
+<td align="center"><img src="images/screen-holo-eis.png" width="180"><br><sub>Holo Eis</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="images/screen-holo-nova.png" width="180"><br><sub>Holo Nova</sub></td>
+<td align="center" colspan="3"><img src="images/tablet-holo-kern.png" width="560"><br><sub>Holo-Kern in der Tablet-Ansicht</sub></td>
+</tr>
+</table>
+
 <sub>Alle Screenshots zeigen Demo-Daten.</sub>
 
 ## 📦 Installation
@@ -88,7 +107,7 @@ HACS trägt die Ressource automatisch ein.
    - Typ: **JavaScript-Modul**
 4. Lade die Seite neu oder starte die App neu.
 
-> 💡 **Update manuell:** Nach einem Update hängst du an die Ressourcen-URL `?v=3.9.0` an, also die neue Versionsnummer. Sonst zeigt der Browser noch die alte Version aus dem Zwischenspeicher. Ob die neue Version läuft, siehst du oben in der Karte.
+> 💡 **Update manuell:** Nach einem Update hängst du an die Ressourcen-URL `?v=3.9.2` an, also die neue Versionsnummer. Sonst zeigt der Browser noch die alte Version aus dem Zwischenspeicher. Ob die neue Version läuft, siehst du oben in der Karte.
 
 ### Dashboard anlegen
 
@@ -150,6 +169,7 @@ brain:
   trace_exclude: [kamera_buero]  # nicht in der Gedankenspur
   realign_delay: 1200   # Millisekunden bis zum Zurückdrehen
   zoom: 1               # Größe (0.5–1.6)
+  shape: brain          # brain, core, holo, holo_glut, holo_eis, holo_nova
 cameras:
   cameras: [camera.einfahrt, camera.garten]
   alarm: alarm_control_panel.alarmanlage
@@ -252,7 +272,7 @@ Fehler und Ideen bitte als [Issue](https://github.com/ESPerimente/amy-dashboard/
 
 ## 🇬🇧 English
 
-**A.M.Y. – Always Minding Your Home** is a fullscreen dashboard card for Home Assistant. Your home appears as a live 3D brain: every device is a neuron that fires when it changes. Talk to it by text or voice through your own Assist pipeline. It also covers a "now running" strip (Kodi, washing machine, air fryer, heater), chat history with learned quick buttons and mini charts, cameras with alarm panel and an event timeline, a radio radar for Zigbee/WiFi, a Bluetooth presence radar (Bermuda / iBeacon), an animated Zigbee/WiFi network map, live energy, server stats, climate with thermostats, calendar with waste collection countdown, and an automatic tablet layout when you rotate your phone. Everything is configurable in the visual editor, fully local, with no dependencies.
+**A.M.Y. – Always Minding Your Home** is a fullscreen dashboard card for Home Assistant. Your home appears as a live 3D brain (or one of five alternative designs: sphere and four holographic cores): every device is a neuron that fires when it changes. Talk to it by text or voice through your own Assist pipeline. It also covers a "now running" strip (Kodi, washing machine, air fryer, heater), chat history with learned quick buttons and mini charts, cameras with alarm panel and an event timeline, a radio radar for Zigbee/WiFi, a Bluetooth presence radar (Bermuda / iBeacon), an animated Zigbee/WiFi network map, live energy, server stats, climate with thermostats, calendar with waste collection countdown, and an automatic tablet layout when you rotate your phone. Everything is configurable in the visual editor, fully local, with no dependencies.
 
 **Install:** add `https://github.com/ESPerimente/amy-dashboard` as a custom HACS repository (type *Dashboard*), or copy `amy-dashboard-card.js` to `/config/www/amy/` and add `/local/amy/amy-dashboard-card.js` as a *JavaScript module* resource. Then create a dashboard with a *Panel* view and add the card `custom:amy-dashboard-card` with `fullscreen: true`.
 
